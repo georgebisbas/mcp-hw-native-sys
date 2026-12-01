@@ -114,5 +114,68 @@ def test_collective_status_impl_filters_by_op_and_axis(monkeypatch):
     assert single_cell["matrix"]["Dynamic NR"]["Barrier"]["symbol"] == "N/A"
 
 
+def _write_workspace(tmp_path, cache_text: str | None):
+    source = tmp_path / "pypto-3.0-notes" / "distributed" / "current_status.md"
+    source.parent.mkdir(parents=True)
+    source.write_text(_CURRENT_STATUS_MD, encoding="utf-8")
+    cache = tmp_path / "config" / "collective_status.json"
+    cache.parent.mkdir()
+    if cache_text is not None:
+        cache.write_text(cache_text, encoding="utf-8")
+    return source, cache
+
+
+def test_stale_cache_is_reparsed_from_markdown(tmp_path, monkeypatch):
+    import json
+    import os
+
+    import mcp_hwnative_sys.collective_status as cs
+
+    source, cache = _write_workspace(tmp_path, '{"matrix": {}, "legend": {}}')
+    monkeypatch.setattr(cs, "workspace_root", lambda: tmp_path)
+    monkeypatch.setattr(cs, "collective_status_path", lambda: cache)
+
+    older = source.stat().st_mtime - 86_400
+    os.utime(cache, (older, older))
+
+    data = cs.load_collective_status()
+    assert "Dynamic NR" in data["matrix"]
+    assert "Dynamic NR" in json.loads(cache.read_text(encoding="utf-8"))["matrix"]
+
+
+def test_content_hash_detects_change_despite_newer_cache_mtime(tmp_path, monkeypatch):
+    import os
+
+    import mcp_hwnative_sys.collective_status as cs
+
+    source, cache = _write_workspace(tmp_path, None)
+    monkeypatch.setattr(cs, "workspace_root", lambda: tmp_path)
+    monkeypatch.setattr(cs, "collective_status_path", lambda: cache)
+
+    cs.load_collective_status()  # prime the cache with source_meta
+
+    source.write_text(
+        _CURRENT_STATUS_MD.replace("Dynamic NR", "Dynamic ZR"),
+        encoding="utf-8",
+    )
+    cache_mtime = cache.stat().st_mtime
+    os.utime(source, (cache_mtime - 86_400, cache_mtime - 86_400))
+    os.utime(cache, (cache_mtime, cache_mtime))
+
+    data = cs.load_collective_status()
+    assert "Dynamic ZR" in data["matrix"]
+
+
+def test_corrupt_cache_is_rebuilt(tmp_path, monkeypatch):
+    import mcp_hwnative_sys.collective_status as cs
+
+    _source, cache = _write_workspace(tmp_path, "{not valid json")
+    monkeypatch.setattr(cs, "workspace_root", lambda: tmp_path)
+    monkeypatch.setattr(cs, "collective_status_path", lambda: cache)
+
+    data = cs.load_collective_status()
+    assert "Dynamic NR" in data["matrix"]
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

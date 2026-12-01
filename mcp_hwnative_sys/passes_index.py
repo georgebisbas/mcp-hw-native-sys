@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
 from typing import Any
 
 from mcp_hwnative_sys.paths import project_root, workspace_root
+
+_PASSES_SOURCE = "pypto/python/pypto/ir/pass_manager.py"
 
 
 def passes_index_path() -> Path:
@@ -47,7 +50,7 @@ def _default_verify_for_pass(name: str) -> list[str]:
 
 def build_passes_index() -> dict[str, Any]:
     root = workspace_root()
-    path = root / "pypto/python/pypto/ir/pass_manager.py"
+    path = root / _PASSES_SOURCE
     if not path.exists():
         return {
             "version": "1.0.0",
@@ -86,10 +89,14 @@ def build_passes_index() -> dict[str, Any]:
 
     result: dict[str, Any] = {
         "version": "1.0.0",
-        "generated_from": "pypto/python/pypto/ir/pass_manager.py",
+        "generated_from": _PASSES_SOURCE,
         "strategy": "Default",
         "pypto_pass_count": len(passes),
         "passes": passes,
+        "source_meta": {
+            "path": _PASSES_SOURCE,
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        },
     }
     if not passes:
         # The scrape regex is tied to the ("Name", lambda: passes.…) shape of
@@ -102,18 +109,63 @@ def build_passes_index() -> dict[str, Any]:
     return result
 
 
-def load_passes_index() -> dict[str, Any]:
+def passes_source_path() -> Path:
+    return workspace_root() / _PASSES_SOURCE
+
+
+def passes_index_is_stale(cached: dict[str, Any] | None = None) -> bool:
+    """True when the index is missing or does not match pass_manager.py.
+
+    Prefer the stored content hash over mtimes: git checkout/restore gives the
+    index a fresh mtime even when its content is stale.
+    """
     path = passes_index_path()
     if not path.exists():
-        data = build_passes_index()
-        # Best-effort cache write: a read-only config/ (e.g. installed package
-        # or container) must not make this read-path tool fail.
+        return True
+    if cached is None:
         try:
-            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            cached = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return True
+
+    meta = cached.get("source_meta") if isinstance(cached, dict) else None
+    source = passes_source_path()
+    if isinstance(meta, dict) and isinstance(meta.get("sha256"), str):
+        try:
+            text = source.read_text(encoding="utf-8")
         except OSError:
-            pass
-        return data
-    return json.loads(path.read_text(encoding="utf-8"))
+            return False  # source unavailable: keep the cached index
+        return hashlib.sha256(text.encode("utf-8")).hexdigest() != meta["sha256"]
+
+    try:
+        return source.stat().st_mtime > path.stat().st_mtime
+    except OSError:
+        return False
+
+
+def _write_index(path: Path, data: dict[str, Any]) -> None:
+    # Best-effort cache write: a read-only config/ (e.g. installed package or
+    # container) must not make this read-path tool fail.
+    try:
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def load_passes_index() -> dict[str, Any]:
+    path = passes_index_path()
+    cached: dict[str, Any] | None = None
+    if path.exists():
+        try:
+            cached = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            cached = None  # corrupt cache: rebuild below
+        if cached is not None and not passes_index_is_stale(cached):
+            return cached
+
+    data = build_passes_index()
+    _write_index(path, data)
+    return data
 
 
 def explain_pass_impl(name: str) -> dict[str, Any]:

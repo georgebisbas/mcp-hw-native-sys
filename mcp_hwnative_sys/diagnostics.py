@@ -40,11 +40,17 @@ def _gh_auth_check() -> dict[str, Any]:
 
 
 def _sim_image_checks() -> list[dict[str, Any]]:
-    images = (
-        "pypto3-hw-native-sys:sim",
-        "simpler-hw-native-sys:sim",
-        "pypto-lib-hw-native-sys:sim",
-    )
+    # Derive from config/repos.json so a new repo/test image is diagnosed
+    # without editing this module. pto-isa shares the pypto image, so the
+    # unique set stays at three for the current stack.
+    test_images = load_repos_config().get("test_images", {})
+    images = sorted(
+        {
+            str(entry["sim_image"])
+            for entry in test_images.values()
+            if isinstance(entry, dict) and entry.get("sim_image")
+        }
+    ) or ["pypto3-hw-native-sys:sim"]
     docker = shutil.which("docker")
     if docker is None:
         return [{"image": image, "available": False, "reason": "docker not found"} for image in images]

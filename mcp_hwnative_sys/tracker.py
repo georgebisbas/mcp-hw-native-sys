@@ -160,7 +160,9 @@ def search_tracker_impl(
             "--limit",
             str(max_results),
             "--json",
-            "number,title,state,url,updatedAt,body",
+            # `repository` is required for per-hit attribution when searching
+            # more than one repo; without it every hit looked like repos[0].
+            "number,title,state,url,updatedAt,body,repository",
         ]
         for _, slug in repos:
             command.extend(["--repo", slug])
@@ -168,6 +170,8 @@ def search_tracker_impl(
             command.append("--merged")
         else:
             command.extend(["--state", item_state])
+        if query.startswith("-"):
+            command.append("--")
         command.append(query)
         payload, error = _run_gh(command)
         if error:

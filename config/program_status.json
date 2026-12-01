@@ -1,54 +1,62 @@
 {
-  "last_verified": "2026-10-31 (run `tools/sync_status_prs.sh`)",
+  "last_verified": "2026-12-01 (manual REST re-check \u2014 `tools/sync_status_prs.sh` could not run because every `gh pr list` GraphQL call returned HTTP 504)",
   "dashboard": {
     "open": 5,
-    "merged_all": 81,
-    "merged_90d": 40,
-    "closed": 33
+    "merged_all": 100,
+    "merged_90d": 42,
+    "closed": 50
   },
   "open_prs": [
     {
-      "pr": "#2703",
-      "title": "[NFR] feat(distributed): expose InCore async remote ... (draft)",
-      "branch": "feat/put-async-dsl-op",
-      "ci": "\u274c",
-      "notes": "[2682-defer-split-phase-incore-composites](../pull_requests/2682-defer-split-phase-incore-composites.md), [embarrier-credit-split-pr-body](../pull_requests/embarrier-credit-split-pr-body.md)",
-      "repo": "pypto"
-    },
-    {
-      "pr": "#2939",
-      "title": "feat(distributed): chunk the InCore reduce_scatter l...",
-      "branch": "feat/incore-reduce-scatter-chunking",
-      "ci": "\u2705",
-      "notes": "\u2014",
-      "repo": "pypto"
-    },
-    {
       "pr": "#2946",
-      "title": "test(spmd): retire the mixed-kernel xfail and cover ...",
+      "title": "test(spmd): restore mixed-kernel coverage and exerci...",
       "branch": "tests/spmd-suite-hardening",
       "ci": "\u2705",
       "notes": "\u2014",
       "repo": "pypto"
     },
     {
-      "pr": "#3206",
-      "title": "fix(collectives): reject InCore composite collective...",
-      "branch": "fix/reject-incore-composite-in-spmd",
+      "pr": "#3248",
+      "title": "feat(collectives): compute the all_to_all_v launch w...",
+      "branch": "feat/o2-runtime-core-num",
       "ci": "\u2705",
       "notes": "\u2014",
       "repo": "pypto"
     },
     {
-      "pr": "#3229",
-      "title": "fix(distributed): capture builtin collective dispatc...",
-      "branch": "fix/host-builtin-dfx-capture",
+      "pr": "#3288",
+      "title": "feat(distributed): extend HOST collective core_num t...",
+      "branch": "feat/host-collective-core-num-refactor",
       "ci": "\u2705",
+      "notes": "\u2014",
+      "repo": "pypto"
+    },
+    {
+      "pr": "#3526",
+      "title": "docs(distributed): extend pld chapter, catalog, and ...",
+      "branch": "docs/w2-commengine-types",
+      "ci": "\u2705",
+      "notes": "\u2014",
+      "repo": "pypto"
+    },
+    {
+      "pr": "#3597",
+      "title": "feat(codegen): lower explicit URMA Gather PUT on A5",
+      "branch": "feat/urma-v2-gather-put",
+      "ci": "\u274c",
       "notes": "\u2014",
       "repo": "pypto"
     }
   ],
   "fork_wip": [
+    {
+      "repo": "pypto",
+      "branch": "~~`feat/urma-async-codegen`~~",
+      "sha": "cf97fc8a8",
+      "plan": "[plan 140](140-pr-series-v1-plans.md) \u00a78 (PR-5)",
+      "npu": "\u2014",
+      "blocker": "**OPEN as [#3344](https://github.com/hw-native-sys/pypto/pull/3344)** (2026-11-09). Row kept as history. Integration stack for combined-stack gating: `feat/urma-async-codegen-int` @ `b74c4fee3` (PR-2 `50b5c5e03` \u2192 PR-4 \u2192 PR-5)."
+    },
     {
       "repo": "pypto",
       "branch": "feat/embarrier-credit-split",
@@ -158,7 +166,7 @@
       "branch": "[#2683](https://github.com/hw-native-sys/pypto/issues/2683)",
       "sha": "[RFC] Adopt pld.tensor.* collective composites in py...",
       "plan": "2026-09-08",
-      "npu": "[plan 58](58-pypto-ergonomic-pl-collective-api.md), [plan 90](90-pypto-lib-composite-adoption-tracker.md), [plan 93](93-pypto-split-phase-composites.md)",
+      "npu": "[plan 90](90-pypto-lib-composite-adoption-tracker.md)",
       "blocker": "[issue2683_rfc_composite_adoption_pypto.md](../issues/issue2683_rfc_composite_adoption_pypto.md)"
     },
     {
@@ -166,16 +174,48 @@
       "branch": "[#3128](https://github.com/hw-native-sys/pypto/issues/3128)",
       "sha": "[Pass Bug] ConstIntBound is unsound at the int64 edg...",
       "plan": "2026-10-23",
-      "npu": "[plan 124](124-pypto-fold-dead-init-cond-after-pipeline-replication.md)",
+      "npu": "\u2014",
       "blocker": "\u2014"
     },
     {
-      "repo": "pypto-lib",
-      "branch": "[#1173](https://github.com/hw-native-sys/pypto-lib/issues/1173)",
-      "sha": "[RFC] What collective composite adoption would mean ...",
-      "plan": "2026-09-08",
-      "npu": "[plan 90](90-pypto-lib-composite-adoption-tracker.md)",
-      "blocker": "[issue1173_rfc_composite_adoption_pypto_lib.md](../issues/issue1173_rfc_composite_adoption_pypto_lib.md)"
+      "repo": "pypto",
+      "branch": "[#3287](https://github.com/hw-native-sys/pypto/issues/3287)",
+      "sha": "[Bug] Broadcast HOST kernel over-transfers a partial...",
+      "plan": "2026-11-04",
+      "npu": "\u2014",
+      "blocker": "\u2014"
+    },
+    {
+      "repo": "pypto",
+      "branch": "[#3296](https://github.com/hw-native-sys/pypto/issues/3296)",
+      "sha": "[IR] Side-effecting runtime assertions for dynamic l...",
+      "plan": "2026-11-05",
+      "npu": "\u2014",
+      "blocker": "\u2014"
+    },
+    {
+      "repo": "pypto",
+      "branch": "[#3304](https://github.com/hw-native-sys/pypto/issues/3304)",
+      "sha": "RFC: PyPTO/PTOAS generic URMA TPUT/TGET (task 25.3)",
+      "plan": "2026-11-05",
+      "npu": "[plan 137](137-a5-urma-async-program.md), [plan 140](140-pr-series-v1-plans.md), [plan 141](141-pypto-urma-tput-rfc.md), [plan 144](144-pr-series-v2-plans.md), [plan 3572](3572-review-notes-draft.md)",
+      "blocker": "\u2014"
+    },
+    {
+      "repo": "pypto",
+      "branch": "[#3342](https://github.com/hw-native-sys/pypto/issues/3342)",
+      "sha": "[RFC][Docs] pld documentation parity with pl",
+      "plan": "2026-11-09",
+      "npu": "\u2014",
+      "blocker": "\u2014"
+    },
+    {
+      "repo": "pypto",
+      "branch": "[#3420](https://github.com/hw-native-sys/pypto/issues/3420)",
+      "sha": "test: migrate tests/st/runtime/ops/test_remainder.py...",
+      "plan": "2026-11-13",
+      "npu": "\u2014",
+      "blocker": "\u2014"
     }
   ],
   "blockers": [
@@ -264,6 +304,18 @@
       "title": "[InCore `allgather` over a runtime-uniform width \u2014 verify, then close](122-pypto-incore-allgather-runtime-uniform-width.md)"
     },
     {
+      "plan": "128",
+      "repo": "pypto",
+      "prs": "[#3248](https://github.com/hw-native-sys/pypto/pull/3248)",
+      "title": "[O2 execution runbook \u2014 the sim-first wedge (RFC #2521)](128-pypto-o2-execution-runbook.md)"
+    },
+    {
+      "plan": "127",
+      "repo": "pypto",
+      "prs": "[#3248](https://github.com/hw-native-sys/pypto/pull/3248)",
+      "title": "[Wire dynamic `L/B` into the CHIP/L2 rail \u2014 RFC #2521 work item **O2**](127-pypto-l2-dynamic-core-num-o2.md)"
+    },
+    {
       "plan": "123",
       "repo": "pypto",
       "prs": "[#2939](https://github.com/hw-native-sys/pypto/pull/2939)",
@@ -296,8 +348,14 @@
     {
       "plan": "137",
       "repo": "pypto",
-      "prs": "[#2703](https://github.com/hw-native-sys/pypto/pull/2703)",
-      "title": "[Plan 137 \u2014 A5 URMA async communication program (task 25)](137-a5-urma-async-program.md)"
+      "prs": "[#3289](https://github.com/hw-native-sys/pypto/pull/3289)",
+      "title": "[Plan 137 \u2014 task 25: DS V4.1 A5-DT full-network communication (MegaMoE)](137-a5-urma-async-program.md)"
+    },
+    {
+      "plan": "140",
+      "repo": "pypto / PTOAS",
+      "prs": "[#3421](https://github.com/hw-native-sys/pypto/pull/3421)",
+      "title": "[Plan 140 \u2014 25.3: PyPTO/PTOAS generic URMA TPUT/TGET + simpler completion adoption](140-pypto-urma-tput-completion-plan.md)"
     },
     {
       "plan": "109",
@@ -646,6 +704,18 @@
       "repo": "pypto",
       "prs": "[#2792](https://github.com/hw-native-sys/pypto/pull/2792)",
       "title": "[Split LowerCompositeOps](70-pypto-split-lower-composite-ops.md)"
+    },
+    {
+      "plan": "144",
+      "repo": "pypto / PTOAS / simpler",
+      "prs": "[#3540](https://github.com/hw-native-sys/pypto/pull/3540)",
+      "title": "[Plan 144 \u2014 PyPTO URMA V2: unified completion, session reuse, native PTOAS submission](144-pypto-urma-v2-plan.md)"
+    },
+    {
+      "plan": "145",
+      "repo": "pypto",
+      "prs": "[#3386](https://github.com/hw-native-sys/pypto/pull/3386)",
+      "title": "[General tensor sum reduction for PyPTO](145-pypto-general-sum-reduction.md)"
     }
   ]
 }

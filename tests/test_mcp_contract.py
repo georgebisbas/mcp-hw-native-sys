@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 
+import pytest
 from mcp.types import CompletionArgument, PromptReference
 
 from mcp_hwnative_sys import server
@@ -31,12 +32,8 @@ def test_tools_have_output_schemas_and_risk_annotations():
 
 
 def test_write_capable_commands_require_explicit_authorization():
-    try:
-        server.run_command(repo="pypto", command="touch generated.txt")
-    except ValueError as exc:
-        assert "allow_writes" in str(exc)
-    else:  # pragma: no cover - safety regression guard
-        raise AssertionError("write-capable command was accepted without allow_writes")
+    with pytest.raises(ValueError, match="allow_writes"):
+        asyncio.run(server.run_command(repo="pypto", command="touch generated.txt"))
 
 
 def test_command_risk_classification_is_explicit():
@@ -69,3 +66,69 @@ def test_prompt_completion_returns_known_workflow_values():
         )
     )
     assert result.values == ["hccl"]
+
+
+def test_task_type_completion_is_derived_from_config():
+    result = asyncio.run(
+        server._complete_prompt_or_resource(
+            PromptReference(type="ref/prompt", name="start_compiler_work"),
+            CompletionArgument(name="area", value="pto"),
+            None,
+        )
+    )
+    # ptoas/pto_isa come from config/knowledge.json, not a hardcoded list.
+    assert "ptoas" in result.values
+    assert "pto_isa" in result.values
+
+
+def _pin_developer_only_repo(monkeypatch, tmp_path):
+    repo = server.RepoConfig("pypto", tmp_path)
+    spec = server.TaskSpec(
+        key="host_collectives_st_npu",
+        command="pytest tests/st/distributed/test_l3.py",
+        category="test",
+        developer_only=True,
+        sim_docker=True,
+    )
+    monkeypatch.setattr(server, "_require_repo", lambda name: (tmp_path, repo))
+    monkeypatch.setattr(server, "_tasks_for_repo", lambda name: {spec.key: spec})
+    monkeypatch.setattr(
+        server,
+        "npu_env_summary",
+        lambda: {"available": False, "devices": 0, "reason": "test"},
+    )
+    return spec
+
+
+def test_run_task_refuses_developer_only_by_default(monkeypatch, tmp_path):
+    _pin_developer_only_repo(monkeypatch, tmp_path)
+
+    result = asyncio.run(
+        server.run_task(repo="pypto", task="host_collectives_st_npu")
+    )
+    assert result["exit_code"] == -1
+    assert result["developer_only"] is True
+    assert "generate_verify_handoff" in result["note"]
+    assert result["handoff"]["tool"] == "generate_verify_handoff"
+
+
+def test_run_task_developer_only_requires_explicit_override(monkeypatch, tmp_path):
+    _pin_developer_only_repo(monkeypatch, tmp_path)
+    captured: list[str] = []
+
+    def fake_run_shell(command, cwd, timeout_seconds):
+        captured.append(command)
+        return server._run_command(["printf", "ran"])
+
+    monkeypatch.setattr(server, "_run_shell", fake_run_shell)
+
+    result = asyncio.run(
+        server.run_task(
+            repo="pypto",
+            task="host_collectives_st_npu",
+            allow_developer_only=True,
+        )
+    )
+    assert result["exit_code"] == 0
+    assert result["developer_only_authorized"] is True
+    assert captured == ["pytest tests/st/distributed/test_l3.py"]

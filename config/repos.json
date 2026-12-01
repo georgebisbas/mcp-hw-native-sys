@@ -19,8 +19,8 @@
       "role": "Virtual tile ISA: C++ headers and CPU/NPU backends",
       "layer": "isa",
       "outputs": ["tile instruction implementations"],
-      "canonical_docs": ["pto-isa/docs/README.md", "pto-isa/docs/PTOISA.md"],
-      "agent_rules": ["pto-isa/docs/agent.md"]
+      "canonical_docs": ["pto-isa/docs/en/README.md", "pto-isa/docs/en/PTOISA.md"],
+      "agent_rules": ["pto-isa/docs/en/agent.md"]
     },
     "simpler": {
       "role": "simpler runtime: task graph execution on AICPU and AICore",

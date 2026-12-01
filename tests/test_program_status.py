@@ -102,6 +102,39 @@ def test_stale_cache_is_reparsed_from_markdown(tmp_path, monkeypatch):
     assert len(data["open_prs"]) == 3
 
 
+def test_content_hash_detects_change_despite_newer_cache_mtime(tmp_path, monkeypatch):
+    # git checkout/restore gives a stale checked-in cache a fresh mtime; the
+    # stored content hash must still win.
+    notes = tmp_path / "pypto-3.0-notes" / "pr_plans"
+    notes.mkdir(parents=True)
+    status_md = notes / "status_prs.md"
+    status_md.write_text(_STATUS_MD, encoding="utf-8")
+    cache = tmp_path / "config" / "program_status.json"
+    cache.parent.mkdir()
+
+    monkeypatch.setattr(ps, "workspace_root", lambda: tmp_path)
+    monkeypatch.setattr(ps, "program_status_path", lambda: cache)
+
+    load_program_status()  # prime the cache with source_meta
+
+    new_doc = """# Program status
+
+<!-- SYNC:ACTIVE_START -->
+### pypto
+| PR | Title | Branch | Author | CI | Notes |
+|----|-------|--------|--------|----|-------|
+| [#777](http://x/777) | New PR | `feat/new` | dave | green | ok |
+<!-- SYNC:ACTIVE_END -->
+"""
+    status_md.write_text(new_doc, encoding="utf-8")
+    cache_mtime = cache.stat().st_mtime
+    os.utime(status_md, (cache_mtime - 86_400, cache_mtime - 86_400))
+    os.utime(cache, (cache_mtime, cache_mtime))
+
+    data = load_program_status()
+    assert [pr["pr"] for pr in data["open_prs"]] == ["#777"]
+
+
 def test_fresh_cache_is_used_without_reparsing(tmp_path, monkeypatch):
     notes = tmp_path / "pypto-3.0-notes" / "pr_plans"
     notes.mkdir(parents=True)

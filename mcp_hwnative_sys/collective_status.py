@@ -11,6 +11,7 @@ it is deliberately left out of this first version.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -18,6 +19,7 @@ from typing import Any
 
 from mcp_hwnative_sys.paths import project_root, workspace_root
 
+_COLLECTIVE_SOURCE = "pypto-3.0-notes/distributed/current_status.md"
 _MATRIX_HEADING = "## Collective feature parity matrix"
 _LEGEND_HEADING = "### Legend"
 
@@ -132,11 +134,20 @@ def parse_current_status_markdown(text: str) -> dict[str, Any]:
     return {"last_verified": last_verified, "legend": legend, "matrix": matrix}
 
 
+def _source_meta(text: str) -> dict[str, str]:
+    return {
+        "path": _COLLECTIVE_SOURCE,
+        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+    }
+
+
 def sync_collective_status_from_workspace() -> dict[str, Any]:
-    doc = workspace_root() / "pypto-3.0-notes/distributed/current_status.md"
+    doc = workspace_root() / _COLLECTIVE_SOURCE
     if not doc.exists():
         return {"error": f"Missing {doc}"}
-    parsed = parse_current_status_markdown(doc.read_text(encoding="utf-8"))
+    text = doc.read_text(encoding="utf-8")
+    parsed = parse_current_status_markdown(text)
+    parsed["source_meta"] = _source_meta(text)
     # Best-effort cache write: a read-only config/ must not make the
     # collective_status read-path tool fail -- the parsed data is returned
     # regardless. Never writes to the source doc itself.
@@ -147,11 +158,53 @@ def sync_collective_status_from_workspace() -> dict[str, Any]:
     return parsed
 
 
+def _cache_is_stale(cache_path: Path, cached: dict[str, Any] | None = None) -> bool:
+    """The JSON under config/ is derived from current_status.md; do not serve
+    a cache older than the source markdown.
+
+    Prefer the stored content hash: git checkout/restore gives the cache a new
+    mtime, so an mtime-only check trusts stale checked-in data.
+    """
+    source = workspace_root() / _COLLECTIVE_SOURCE
+    try:
+        text = source.read_text(encoding="utf-8")
+    except OSError:
+        return False  # source unavailable: keep the last good cache
+
+    if cached is None:
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return False
+    meta = cached.get("source_meta") if isinstance(cached, dict) else None
+    if isinstance(meta, dict) and isinstance(meta.get("sha256"), str):
+        return hashlib.sha256(text.encode("utf-8")).hexdigest() != meta["sha256"]
+
+    try:
+        return source.stat().st_mtime > cache_path.stat().st_mtime
+    except OSError:
+        return False
+
+
 def load_collective_status() -> dict[str, Any]:
     path = collective_status_path()
+    cached: dict[str, Any] | None = None
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
-    return sync_collective_status_from_workspace()
+        try:
+            cached = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            cached = None
+        if cached is not None and not _cache_is_stale(path, cached):
+            return cached
+
+    # Missing, corrupt, or stale cache: reparse the markdown. If the source is
+    # unavailable, still serve the last good cache rather than failing.
+    synced = sync_collective_status_from_workspace()
+    if "error" not in synced:
+        return synced
+    if cached is not None:
+        return {**cached, "cache_note": "source unavailable; serving cached copy"}
+    return synced
 
 
 def collective_status_impl(op: str = "", axis: str = "") -> dict[str, Any]:

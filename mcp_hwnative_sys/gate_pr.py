@@ -25,6 +25,21 @@ _run_command = run_command
 _git = git_command
 
 
+_DEFAULT_SIM_IMAGE = "pypto3-hw-native-sys:sim"
+
+
+def _sim_image_for_repo(repo_name: str) -> str:
+    """Sim image from config/repos.json, falling back to the pypto image."""
+    test_images = load_repos_config().get("test_images", {})
+    entry = test_images.get(repo_name)
+    if isinstance(entry, dict) and entry.get("sim_image"):
+        return str(entry["sim_image"])
+    default = test_images.get("pypto")
+    if isinstance(default, dict) and default.get("sim_image"):
+        return str(default["sim_image"])
+    return _DEFAULT_SIM_IMAGE
+
+
 def _docker_image_exists(image: str) -> bool:
     proc = _run_command(["docker", "image", "inspect", image], timeout_seconds=15)
     return proc.returncode == 0
@@ -115,6 +130,7 @@ def _validate_preconditions(
     base_branch: str,
     test_paths: list[str],
     skip_tests: bool,
+    sim_image: str = _DEFAULT_SIM_IMAGE,
 ) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -169,9 +185,9 @@ def _validate_preconditions(
 
     # 5. Docker image exists (only if tests are not skipped)
     if not skip_tests:
-        if not _docker_image_exists("pypto3-hw-native-sys:sim"):
+        if not _docker_image_exists(sim_image):
             errors.append(
-                "Docker image 'pypto3-hw-native-sys:sim' not found. "
+                f"Docker image '{sim_image}' not found. "
                 "Build it first: run pypto-docker:docker_build_sim."
             )
 
@@ -196,6 +212,7 @@ def _generate_script(
     push_remote: str,
 ) -> str:
     """Build the self-contained bash script as a string."""
+    sim_image = _sim_image_for_repo(repo_name)
     mounts = []
     mounts.append(f"-v $(git rev-parse --show-toplevel):/opt/{repo_name}")
 
@@ -268,7 +285,7 @@ def _generate_script(
         docker_cmd_parts = [
             "docker run --rm --shm-size=4g",
             mount_str,
-            "pypto3-hw-native-sys:sim",
+            sim_image,
             "bash -c \"",
             f"cd /opt/{repo_name}",
             "rm -rf build _skbuild",
@@ -350,12 +367,20 @@ def gate_pr_script_impl(
             resolved_test_paths = derived
             test_paths_source = "ladder"
 
+    sim_image = _sim_image_for_repo(repo)
     errors, warnings = _validate_preconditions(
         repo_path,
         base_branch,
         resolved_test_paths,
         skip_tests,
+        sim_image=sim_image,
     )
+
+    if repo not in load_repos_config().get("test_images", {}):
+        warnings.append(
+            f"No test image is configured for '{repo}' in config/repos.json; "
+            f"the gate will use '{sim_image}'."
+        )
 
     warnings.extend(ladder_warnings)
 
@@ -434,6 +459,7 @@ def gate_pr_script_impl(
         },
         "test_paths": resolved_test_paths,
         "test_paths_source": test_paths_source,
+        "sim_image": sim_image,
         "ladder_tasks": ladder_tasks,
         "test_paths_resolved": [
             str((repo_path / p).resolve()) for p in resolved_test_paths

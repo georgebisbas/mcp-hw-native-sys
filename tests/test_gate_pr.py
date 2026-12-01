@@ -121,6 +121,20 @@ class TestScriptGeneration:
         assert "SKIPPED" in script
         assert "pre-commit run --all-files" not in script
 
+    def test_script_uses_repo_specific_sim_image(self):
+        script = _generate_script(
+            repo_path=Path("/tmp/fake"),
+            repo_name="simpler",
+            base_branch="main",
+            test_paths=[],
+            extra_test_args="",
+            skip_pre_commit=False,
+            skip_tests=False,
+            push_remote="origin",
+        )
+        assert "simpler-hw-native-sys:sim" in script
+        assert "pypto3-hw-native-sys:sim" not in script
+
     def test_skip_tests_marks_step_skipped(self):
         script = _generate_script(
             repo_path=Path("/tmp/fake"),

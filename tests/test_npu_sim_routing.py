@@ -71,7 +71,9 @@ def test_run_command_refuses_heavy_when_no_npu(monkeypatch):
     _force_no_npu()
     monkeypatch.setattr(server, "npu_available", lambda *a, **k: False)
     with pytest.raises(ValueError, match="sim Docker"):
-        server.run_command(repo="pypto", command="pytest tests/ut -q", allow_writes=True)
+        asyncio.run(
+            server.run_command(repo="pypto", command="pytest tests/ut -q", allow_writes=True)
+        )
 
 
 @pytest.mark.workspace
@@ -86,10 +88,12 @@ def test_run_command_allows_dockerized_heavy_when_no_npu(monkeypatch):
         return server._run_command(["printf", "ok"])
 
     monkeypatch.setattr(server, "_run_shell", fake_run_shell)
-    result = server.run_command(
-        repo="pypto",
-        command="docker run --rm -v /tmp/pypto:/opt/pypto pypto3-hw-native-sys:sim bash -lc 'pytest tests/ut -q'",
-        allow_writes=True,
+    result = asyncio.run(
+        server.run_command(
+            repo="pypto",
+            command="docker run --rm -v /tmp/pypto:/opt/pypto pypto3-hw-native-sys:sim bash -lc 'pytest tests/ut -q'",
+            allow_writes=True,
+        )
     )
     assert result["exit_code"] == 0
     assert len(captured) == 1
@@ -106,7 +110,7 @@ def test_run_command_allows_read_only_when_no_npu(monkeypatch):
         return server._run_command(["printf", "ok"])
 
     monkeypatch.setattr(server, "_run_shell", fake_run_shell)
-    result = server.run_command(repo="pypto", command="git status -sb")
+    result = asyncio.run(server.run_command(repo="pypto", command="git status -sb"))
     assert result["exit_code"] == 0
     assert captured == ["git status -sb"]
 
@@ -122,7 +126,9 @@ def test_run_command_allows_build_when_npu(monkeypatch):
         return server._run_command(["printf", "ok"])
 
     monkeypatch.setattr(server, "_run_shell", fake_run_shell)
-    result = server.run_command(repo="pypto", command="pytest tests/ut -q", allow_writes=True)
+    result = asyncio.run(
+        server.run_command(repo="pypto", command="pytest tests/ut -q", allow_writes=True)
+    )
     assert result["exit_code"] == 0
     assert captured == ["pytest tests/ut -q"]
 

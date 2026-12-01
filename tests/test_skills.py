@@ -66,6 +66,27 @@ def test_list_skills_indexes_each_configured_repo(fake_workspace: Path):
     assert tooling[0]["name"] == "npu-debug"
 
 
+def test_skills_index_is_cached_between_calls(
+    fake_workspace: Path, monkeypatch: pytest.MonkeyPatch
+):
+    skills_mod.clear_skills_cache()
+    calls: list[str] = []
+    original = skills_mod._load_skill
+
+    def counting_loader(repo, path):
+        calls.append(str(path))
+        return original(repo, path)
+
+    monkeypatch.setattr(skills_mod, "_load_skill", counting_loader)
+
+    first = skills_mod.build_skills_index()
+    second = skills_mod.list_skills_impl()
+
+    assert first["total_skills"] == 3
+    assert second["total_skills"] == 3
+    assert len(calls) == 3  # one scan, not two
+
+
 def test_list_skills_unknown_repo_raises(fake_workspace: Path):
     with pytest.raises(ValueError, match="Unknown repo"):
         skills_mod.list_skills_impl("nope")

@@ -140,21 +140,23 @@ for the full loop, and `pypto-3.0-notes/pr_plans/00-branch-and-pr-standards.md`
 
 ## Tools
 
+I/O-heavy tools (subprocess, network, or filesystem-walking work — e.g. `repository_health`, `search_code`, `pr_watch`, `search_tracker`, `layer_guide`, `doctor`, artifact discovery, and knowledge health) execute in worker threads via `offload_blocking`, so a slow call does not stall the MCP event loop. `run_task`/`run_command` use their own progress-aware wrappers.
+
 ### Operations (`mcp_hwnative_sys/server.py`)
 
 | Tool | Purpose |
 |------|---------|
 | `list_repositories` | Repos, portable relative paths, and architecture metadata; pass `include_absolute=true` only when a host path is needed |
 | `doctor` | Installation, workspace, command, GitHub-auth, Docker, and NPU diagnostics without exposing credentials |
-| `repository_health` | Branch, dirty state, ahead/behind upstream, last commit, `active_program_hints` per repo |
-| `search_code` | Ripgrep across one/many/all repos with `offset` pagination. `mode=locations` (default, file+line only) or `mode=context` (+ matched text and surrounding lines); `use_regex`, `file_glob`, `group_by_file` |
+| `repository_health` | Branch, dirty state, ahead/behind upstream, last commit, `active_program_hints` per repo. Uses one `git status --porcelain=v2 --branch` probe plus one `git log` per repo (instead of ~6 git calls) |
+| `search_code` | Ripgrep across one/many/all repos with exact `offset` pagination. `mode=locations` (default, file+line only) or `mode=context` (+ matched text plus real `context_before`/`context_after` lines); `use_regex`, `file_glob`, `group_by_file` (counts all matches, not just the returned page), and ripgrep `stats` |
 | `list_tasks` | Named tasks configured for a repo (from `config/repos.json`), with risk/warning metadata |
-| `run_task` | Run a named task in a repo, with `extra_args` and a timeout. Returns `elapsed_ms` and `output_bytes` for cost awareness |
-| `run_command` | Ad-hoc shell command in a repo's root; requires explicit `allow_writes=true` for write-capable commands and blocks destructive patterns. Returns redacted output, `elapsed_ms`, and `output_bytes` |
+| `run_task` | Run a named task in a repo, with `extra_args` and a timeout. Work runs off the MCP event loop with progress heartbeats. Tasks marked `developer_only` are refused unless `allow_developer_only=true`; the default is `generate_verify_handoff`. Returns `elapsed_ms`, `output_bytes`, head+tail `truncation` metadata, and a `failure_summary` on non-zero exit |
+| `run_command` | Ad-hoc shell command in a repo's root. Read-only classification is strict (`python -c`, `awk`, `xargs`, `find -delete`, `sed -i`, `git branch -D`/`git tag <name>` all require `allow_writes=true`); destructive patterns are blocked. Runs off the event loop; returns redacted head+tail output, `truncation` metadata, `elapsed_ms`, and a `failure_summary` on failure |
 | `explain_task` | Show the exact command + metadata for one named task (repo-first: `explain_task(repo, task)`) |
 | `git_log` | Structured commit list (sha, author, date, message) for a repo |
 | `git_diff` | `git diff` for a repo, `stat_only` for orientation or paginated patch text |
-| `read_file` | Read an arbitrary source file from a repo (paginated via `offset`/`max_lines`) without shelling out |
+| `read_file` | Read an arbitrary source file from a repo (paginated via `offset`/`max_lines`) without shelling out. Streams the requested window, so huge generated files do not inflate memory; `total_lines`/`truncated`/`next_offset` stay exact |
 | `bootstrap_session` | Single-call session bootstrap: route + `read_plan` + health + program hints |
 | `gate_pr_script` | Generate a self-contained bash script for the PR gate (rebase → pre-commit → sim-Docker tests → squash → force-push). Validates preconditions but never executes git/docker itself |
 
@@ -173,18 +175,18 @@ for the full loop, and `pypto-3.0-notes/pr_plans/00-branch-and-pr-standards.md`
 | `list_workloads` | pypto-lib model catalog from `docs/models/index.md`. A name returns that model's prefill/decode kernel filenames |
 | `explain_task_queue` | Read-only `task-submit` guide: which hosts require the queue, how to join a container, and the failure rules. Does not submit a job. See `pypto-docker/TASK_QUEUE.md` |
 | `search_tracker` | Read-only GitHub search of issues and PRs (`open`, `closed`, `merged`). Default repos are PTOAS and pto-isa. Also accepts pypto, simpler, pypto-lib, or `all` of that allowlist |
-| `pr_watch` | Read-only one-shot PR snapshot: CI rollup, review decision, unresolved review threads, review summaries, conversation comments, and new-only deltas. Pass `since`/`seen_ids` from the previous `cursor` to get only new items. Never posts |
-| `explain_pass` | Pass-pipeline card: order, phase, neighbors, verify tasks (from the `Default` pypto pipeline); on a miss suggests near-name passes |
+| `pr_watch` | Read-only one-shot PR snapshot: CI rollup, review decision, unresolved review threads, review summaries, conversation comments, and new-only deltas. Pass `since`/`seen_ids` from the previous `cursor` to get only new items. Resolved-thread history is only paged when `include_resolved=true`. Never posts |
+| `explain_pass` | Pass-pipeline card: order, phase, neighbors, verify tasks (from the `Default` pypto pipeline); on a miss suggests near-name passes. Rebuilds `passes_index.json` automatically when `pass_manager.py` changes |
 | `program_status` | Structured open PRs, blockers, and plan cross-index from `pypto-3.0-notes/pr_plans/status_prs.md` |
-| `collective_status` | Collective-comm feature parity status (merged/planned/gap) from the parity matrix in `pypto-3.0-notes/distributed/current_status.md`, with optional `op`/`axis` substring filters. Read-only — never writes to the source doc |
+| `collective_status` | Collective-comm feature parity status (merged/planned/gap) from the parity matrix in `pypto-3.0-notes/distributed/current_status.md`, with optional `op`/`axis` substring filters. Read-only with respect to the source doc; the derived `config/collective_status.json` cache auto-refreshes when the markdown changes |
 | `verify_ladder` | Minimal suggested verify tasks for a list of changed file paths (longest-matching-prefix rules) |
-| `find_generated_artifacts` | Locate generated-code artifacts across the workspace: pass dumps, `.pto` MLIR, kernel/orchestration C++, dfx outputs (scans `build_output`/`outputs`/`build` roots, read-only) |
-| `list_skills` | Inventory the agent-skill corpus per repo (pypto, pypto-lib, simpler, PTOAS, pto-isa, pypto-* plugins, pypto-tooling), read live from each SKILL.md |
-| `find_skill` | Match a task description against every repo's skill names/descriptions to find the right workflow (e.g. compare-codegen, generate-ir-trace, dfx-analyze) |
+| `find_generated_artifacts` | Locate generated-code artifacts across the workspace: pass dumps, `.pto` MLIR, kernel/orchestration C++, dfx outputs (scans `build_output`/`outputs`/`build` roots, read-only). Results are newest-first, capped to the newest `max_results`, with `latest_by_kind` for quick orientation |
+| `list_skills` | Inventory the agent-skill corpus per repo (pypto, pypto-lib, simpler, PTOAS, pto-isa, pypto-* plugins, pypto-tooling), read live from each SKILL.md. The index is cached for 10s so related routing calls do not rescan the corpus |
+| `find_skill` | Match a task description against every repo's skill names/descriptions to find the right workflow (e.g. compare-codegen, generate-ir-trace, dfx-analyze). Shares the 10s skill-index cache |
 | `find_entrypoints` | Code entrypoints for a repo and optional sub-area |
 | `trace_in_stack` | Locate a symbol or path in the `pypto → PTOAS → pto-isa → simpler` stack (lightweight: abstraction card or path-prefix stage only) |
 | `trace_contract` | Enriched cross-layer trace: stack location + contract triangle + cross-layer verify tasks + active-PR links |
-| `knowledge_health` | Self-audit: missing paths, stale enriched docs (>30 days since `last_verified`), Ascend corpus checks, pto-isa/PTOAS index **coverage**, pass-index build status |
+| `knowledge_health` | Self-audit: missing paths, stale enriched docs (>30 days since `last_verified`), Ascend corpus checks, pto-isa/PTOAS index **coverage**, and pass-index freshness (`pypto_passes_source_present` / `pypto_passes_index_stale`, plus whether the read path rebuilt it) |
 | `ascend_env_check` | Read-only NPU/CANN/HCCL environment diagnosis (devices, `LD_PRELOAD`, Docker hints) |
 | `generate_verify_handoff` | Markdown handoff for a human to run NPU verification. On queue hosts the commands are wrapped in `task-submit --device auto` with `$TASK_DEVICE` inside `--run`. `LD_PRELOAD` is not exported in the client shell |
 | `summarize_profile` | Summarize a `pypto-profiling/` campaign directory (`results.json`, anomalies) |

@@ -55,5 +55,35 @@ def test_extract_section_empty_hint_returns_none():
     assert extract_section(_DOC, "   ") is None
 
 
+_DOC_WITH_FENCE = """# Title
+
+## Setup
+
+```bash
+# this is a shell comment, not a heading
+echo hi
+```
+
+After the code block.
+
+## Usage
+
+Usage body.
+"""
+
+
+def test_fenced_code_comment_is_not_a_heading():
+    titles = [section["title"] for section in list_sections(_DOC_WITH_FENCE)]
+    assert "this is a shell comment, not a heading" not in titles
+    assert titles == ["Title", "Setup", "Usage"]
+
+
+def test_section_extraction_ignores_fenced_code_headings():
+    body = extract_section(_DOC_WITH_FENCE, "Setup")
+    assert body is not None
+    assert "After the code block." in body
+    assert "Usage body." not in body
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

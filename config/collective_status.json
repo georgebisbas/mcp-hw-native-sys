@@ -1,5 +1,5 @@
 {
-  "last_verified": "2026-08-25",
+  "last_verified": "2026-11-26 \u2014 collective algorithms and the eight-op matrix are unchanged since 2026-08-25; only the ninth collective (`indexed_all_to_all_v`, A5 URMA, CHIP/L2) was added. Re-checked 2026-11-26: still no tenth algorithm \u2014 the URMA PUT/GET async work is a transport, not a new matrix column",
   "legend": {
     "\u2705": "Merged to `main`",
     "\ud83d\udfe1": "In review (PR open)",
@@ -345,5 +345,9 @@
         "meaning": "Not applicable"
       }
     }
+  },
+  "source_meta": {
+    "path": "pypto-3.0-notes/distributed/current_status.md",
+    "sha256": "5fde36a8f70e26a2b2f42d62e21da0ff3f9a1a4bdf7dc925fb8d30ce448687ff"
   }
 }

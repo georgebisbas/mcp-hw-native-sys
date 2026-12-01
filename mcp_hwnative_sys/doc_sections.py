@@ -4,21 +4,54 @@ import re
 from typing import Any
 
 
-_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
+_HEADING_LINE_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 
 
 def _normalize_heading(text: str) -> str:
     return re.sub(r"\s+", " ", text.strip().lower())
 
 
+def _headings(content: str) -> list[dict[str, Any]]:
+    """Return real markdown headings, skipping fenced code blocks.
+
+    Shell/C++ comments inside ``` fences (``# build the project``) otherwise
+    look like headings and truncate section extraction at the wrong line.
+    """
+    headings: list[dict[str, Any]] = []
+    position = 0
+    fence_char = ""
+    fence_len = 0
+    for line in content.splitlines(keepends=True):
+        stripped = line.rstrip("\r\n")
+        fence = _FENCE_RE.match(stripped)
+        if fence:
+            marker = fence.group(1)
+            if not fence_char:
+                fence_char = marker[0]
+                fence_len = len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_len:
+                fence_char = ""
+                fence_len = 0
+            position += len(line)
+            continue
+        if not fence_char:
+            match = _HEADING_LINE_RE.match(stripped)
+            if match:
+                headings.append(
+                    {
+                        "level": len(match.group(1)),
+                        "title": match.group(2).strip(),
+                        "start": position,
+                    }
+                )
+        position += len(line)
+    return headings
+
+
 def list_sections(content: str) -> list[dict[str, Any]]:
-    """Return markdown headings with level and line number."""
-    sections: list[dict[str, Any]] = []
-    for match in _HEADING_RE.finditer(content):
-        level = len(match.group(1))
-        title = match.group(2).strip()
-        sections.append({"level": level, "title": title, "start": match.start()})
-    return sections
+    """Return markdown headings with level and character offset."""
+    return _headings(content)
 
 
 def _heading_matches(title: str, section_hint: str) -> bool:
@@ -41,27 +74,26 @@ def extract_section(content: str, section_hint: str) -> str | None:
     if not section_hint.strip():
         return None
 
-    headings = list(_HEADING_RE.finditer(content))
+    headings = _headings(content)
     if not headings:
         return None
 
     start_index: int | None = None
     start_level = 0
-    for index, match in enumerate(headings):
-        title = match.group(2).strip()
-        if _heading_matches(title, section_hint):
+    for index, heading in enumerate(headings):
+        if _heading_matches(heading["title"], section_hint):
             start_index = index
-            start_level = len(match.group(1))
+            start_level = heading["level"]
             break
 
     if start_index is None:
         return None
 
-    start_pos = headings[start_index].start()
+    start_pos = headings[start_index]["start"]
     end_pos = len(content)
-    for match in headings[start_index + 1 :]:
-        if len(match.group(1)) <= start_level:
-            end_pos = match.start()
+    for heading in headings[start_index + 1 :]:
+        if heading["level"] <= start_level:
+            end_pos = heading["start"]
             break
 
     return content[start_pos:end_pos].rstrip()

@@ -959,6 +959,7 @@ def _fetch_snapshot(
     *,
     timeout: int,
     max_pages: int,
+    include_resolved: bool = False,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None, list[str]]:
     variables = {"owner": owner, "name": name, "number": number}
     data, error = _run_gh_graphql(_PR_QUERY, variables, timeout=timeout)
@@ -1000,6 +1001,11 @@ def _fetch_snapshot(
         complete = False
     threads_raw = list(threads_raw)
     for thread in threads_raw:
+        if not include_resolved and thread.get("isResolved"):
+            # The initial query already carries the first 100 comments. Resolved
+            # threads are hidden by default, so paging their history is wasted
+            # work on long-lived PRs.
+            continue
         comments, comment_error, comment_truncated = _paginate_thread_comments(
             thread, timeout=timeout, max_pages=max_pages
         )
@@ -1069,7 +1075,12 @@ def pr_watch_impl(
     fetch_start = datetime.now(timezone.utc)
 
     pull, error, warnings = _fetch_snapshot(
-        owner, name, number, timeout=timeout, max_pages=max_pages
+        owner,
+        name,
+        number,
+        timeout=timeout,
+        max_pages=max_pages,
+        include_resolved=include_resolved,
     )
     if error:
         return {

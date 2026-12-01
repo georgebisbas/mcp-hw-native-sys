@@ -12,6 +12,7 @@ Read-only with respect to the sibling repos: source material only.
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,16 @@ SKILLS_CONFIG_PATH = "config/skills.json"
 
 # Heavy subtree names never worth descending into when scanning for skills.
 _SKIP_DIRS = {".git", ".venv", "__pycache__", "node_modules"}
+
+# The corpus is scanned by route_task, bootstrap_session, layer_guide, and the
+# skill tools. A short TTL amortizes repeated scans within one interaction
+# while still picking up skill edits quickly.
+_SKILLS_CACHE_TTL_SECONDS = 10.0
+_skills_cache: dict[str, Any] = {"key": None, "ts": 0.0, "data": None}
+
+
+def clear_skills_cache() -> None:
+    _skills_cache.update({"key": None, "ts": 0.0, "data": None})
 
 
 def skills_config_path() -> Path:
@@ -110,8 +121,22 @@ def _load_skill(repo: str, path: Path) -> dict[str, str]:
 
 
 def build_skills_index() -> dict[str, Any]:
-    cfg = load_skills_config()
     root = workspace_root()
+    config_path = skills_config_path()
+    try:
+        config_mtime = config_path.stat().st_mtime
+    except OSError:
+        config_mtime = 0.0
+    cache_key = (str(root), str(project_root()), config_mtime)
+    now = time.monotonic()
+    if (
+        _skills_cache["data"] is not None
+        and _skills_cache["key"] == cache_key
+        and now - _skills_cache["ts"] < _SKILLS_CACHE_TTL_SECONDS
+    ):
+        return _skills_cache["data"]
+
+    cfg = load_skills_config()
     repos: dict[str, list[dict[str, str]]] = {}
     total = 0
     for repo in sorted(cfg.get("repos", {})):
@@ -122,7 +147,9 @@ def build_skills_index() -> dict[str, Any]:
         skills = [_load_skill(repo, path) for _, path in files]
         repos[repo] = sorted(skills, key=lambda s: s["name"])
         total += len(skills)
-    return {"config_version": cfg.get("version", "unknown"), "total_skills": total, "repos": repos}
+    index = {"config_version": cfg.get("version", "unknown"), "total_skills": total, "repos": repos}
+    _skills_cache.update({"key": cache_key, "ts": now, "data": index})
+    return index
 
 
 def list_skills_impl(repo: str = "") -> dict[str, Any]:

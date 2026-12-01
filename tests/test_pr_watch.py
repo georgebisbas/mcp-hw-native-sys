@@ -328,6 +328,30 @@ def test_first_snapshot_marks_new_and_hides_resolved(monkeypatch):
     assert result["comments"][0]["actionable"] is True
 
 
+def test_resolved_thread_comment_pagination_is_skipped_when_hidden(monkeypatch):
+    pull = _pull(threads=[_thread("PRRT_done", resolved=True)])
+    pull["reviewThreads"]["nodes"][0]["comments"]["pageInfo"] = {
+        "hasNextPage": True,
+        "endCursor": "cursor-1",
+    }
+    calls: list[str] = []
+
+    def fake_run(query, variables, **kwargs):
+        calls.append(query)
+        return {"repository": {"pullRequest": pull}}, None
+
+    monkeypatch.setattr(pr_watch, "_run_gh_graphql", fake_run)
+
+    default = pr_watch.pr_watch_impl("pypto", 3248)
+    assert default["complete"] is True
+    assert len(calls) == 1  # initial query only; resolved thread history not paged
+
+    calls.clear()
+    with_resolved = pr_watch.pr_watch_impl("pypto", 3248, include_resolved=True)
+    assert with_resolved["complete"] is True
+    assert len(calls) == 2  # initial query + resolved thread's comment page
+
+
 def test_second_snapshot_reports_no_changes(monkeypatch):
     pull = _pull(threads=[_thread()])
     first = _impl(monkeypatch, pull)

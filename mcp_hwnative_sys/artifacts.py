@@ -11,6 +11,7 @@ Read-only with respect to the sibling repos: never writes, never shells out.
 
 from __future__ import annotations
 
+import heapq
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -102,17 +103,23 @@ def _classify_file(rel_parts: list[str]) -> str | None:
     return None
 
 
-def _modified_iso(path: str) -> str:
-    """ISO-8601 UTC mtime of an artifact path (for picking the newest run)."""
+def _artifact_mtime(path: str) -> float:
     try:
-        mtime = os.path.getmtime(path)
+        return os.path.getmtime(path)
     except OSError:
+        return 0.0
+
+
+def _modified_iso(mtime: float) -> str:
+    """ISO-8601 UTC mtime of an artifact path (for picking the newest run)."""
+    if not mtime:
         return ""
     return datetime.fromtimestamp(mtime, tz=timezone.utc).isoformat()
 
 
 def _record(
-    results: list[dict[str, str]],
+    newest: list[tuple[float, int, dict[str, Any]]],
+    latest_by_kind: dict[str, tuple[float, dict[str, Any]]],
     seen: set[tuple[str, str, str]],
     name: str,
     kind_name: str,
@@ -121,8 +128,9 @@ def _record(
     kind_filter: str,
     hint: str,
     max_results: int,
+    counter: list[int],
 ) -> bool:
-    """Record one artifact; returns True when the result cap is reached."""
+    """Record one matching artifact; keeps only the newest ``max_results``."""
     key = (name, kind_name, rel)
     if key in seen:
         return False
@@ -131,10 +139,23 @@ def _record(
         return False
     if hint and hint not in rel.lower():
         return False
-    results.append(
-        {"repo": name, "kind": kind_name, "path": rel, "modified": _modified_iso(abs_path)}
-    )
-    return len(results) >= max_results
+
+    mtime = _artifact_mtime(abs_path)
+    record = {
+        "repo": name,
+        "kind": kind_name,
+        "path": rel,
+        "modified": _modified_iso(mtime),
+    }
+    counter[0] += 1
+    heapq.heappush(newest, (mtime, counter[0], record))
+    if len(newest) > max_results:
+        heapq.heappop(newest)
+
+    previous = latest_by_kind.get(kind_name)
+    if previous is None or mtime >= previous[0]:
+        latest_by_kind[kind_name] = (mtime, record)
+    return True
 
 
 def find_generated_artifacts_impl(
@@ -146,17 +167,23 @@ def find_generated_artifacts_impl(
     if kind and kind not in KINDS:
         raise ValueError(f"Unknown kind '{kind}'. Valid kinds: {', '.join(KINDS)}")
 
-    roots = _repo_roots()
+    all_roots = _repo_roots()
+    roots = all_roots
     if repo:
-        roots = [(name, root) for name, root in roots if name == repo]
+        roots = [(name, root) for name, root in all_roots if name == repo]
         if not roots:
-            known = sorted({name for name, _ in _repo_roots()})
+            known = sorted({name for name, _ in all_roots})
             raise ValueError(f"No artifact roots found for repo '{repo}'. Repos with roots: {', '.join(known) or 'none'}")
 
     hint = program_hint.strip().lower()
-    results: list[dict[str, str]] = []
+    # A heap of the newest max_results records (newest first); scanning does
+    # not stop at the cap so a late/new run deeper in the tree is not missed.
+    newest: list[tuple[float, int, dict[str, Any]]] = []
+    latest_by_kind: dict[str, tuple[float, dict[str, Any]]] = {}
     seen: set[tuple[str, str, str]] = set()
+    counter = [0]
     roots_scanned: list[str] = []
+    total_matched = 0
     truncated = False
     max_nodes = 150_000
 
@@ -165,7 +192,7 @@ def find_generated_artifacts_impl(
         visited = 0
         for dirpath, dirnames, filenames in os.walk(root, topdown=True):
             visited += 1
-            if visited > max_nodes or len(results) >= max_results:
+            if visited > max_nodes:
                 truncated = True
                 break
             dirnames[:] = [
@@ -178,10 +205,11 @@ def find_generated_artifacts_impl(
                     continue
                 abs_path = os.path.join(dirpath, dirname)
                 rel = os.path.relpath(abs_path, workspace_root())
-                if _record(results, seen, name, kind_name, rel, abs_path, kind, hint, max_results):
-                    break
-            if len(results) >= max_results:
-                break
+                if _record(
+                    newest, latest_by_kind, seen, name, kind_name, rel, abs_path,
+                    kind, hint, max_results, counter,
+                ):
+                    total_matched += 1
             for filename in filenames:
                 abs_path = os.path.join(dirpath, filename)
                 rel_parts = os.path.relpath(abs_path, workspace_root()).split(os.sep)
@@ -189,18 +217,32 @@ def find_generated_artifacts_impl(
                 if not kind_name:
                     continue
                 rel = "/".join(rel_parts)
-                if _record(results, seen, name, kind_name, rel, abs_path, kind, hint, max_results):
-                    truncated = True
-                    break
+                if _record(
+                    newest, latest_by_kind, seen, name, kind_name, rel, abs_path,
+                    kind, hint, max_results, counter,
+                ):
+                    total_matched += 1
 
+    results = [
+        record
+        for _, _, record in sorted(newest, key=lambda item: (item[0], item[1]), reverse=True)
+    ]
+    latest = {
+        kind_name: record
+        for kind_name, (_, record) in sorted(latest_by_kind.items())
+    }
     return {
         "count": len(results),
+        "total_matched": total_matched,
         "results": results,
+        "latest_by_kind": latest,
+        "sorted_by": "modified_desc",
         "roots_scanned": roots_scanned,
-        "truncated": truncated,
+        "truncated": truncated or total_matched > len(results),
         "note": (
-            "Artifacts are read live from build_output/outputs/build roots. "
-            "For branch diffs or pass-dump-to-HTML conversion see skills "
-            "compare-codegen / generate-ir-trace."
+            "Artifacts are read live from build_output/outputs/build roots and "
+            "returned newest-first; latest_by_kind points at the newest artifact "
+            "of each kind. For branch diffs or pass-dump-to-HTML conversion see "
+            "skills compare-codegen / generate-ir-trace."
         ),
     }

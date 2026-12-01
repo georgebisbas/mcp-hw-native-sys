@@ -27,6 +27,68 @@ def test_build_warns_when_regex_matches_nothing(monkeypatch, tmp_path: Path):
     assert "warning" in result and "0 passes" in result["warning"]
 
 
+def test_stale_index_is_rebuilt_from_pass_manager(monkeypatch, tmp_path: Path):
+    import json
+    import os
+
+    pm = tmp_path / "pypto" / "python" / "pypto" / "ir" / "pass_manager.py"
+    pm.parent.mkdir(parents=True)
+    pm.write_text("passes.foo_pass()\n", encoding="utf-8")
+    index_path = tmp_path / "config" / "passes_index.json"
+    index_path.parent.mkdir()
+    index_path.write_text('{"passes": []}', encoding="utf-8")
+
+    older = pm.stat().st_mtime - 86_400
+    os.utime(index_path, (older, older))
+
+    monkeypatch.setattr(passes_index, "workspace_root", lambda: tmp_path)
+    monkeypatch.setattr(passes_index, "passes_index_path", lambda: index_path)
+
+    result = passes_index.load_passes_index()
+    assert [entry["name"] for entry in result["passes"]] == ["foo_pass"]
+    assert passes_index.passes_index_is_stale() is False
+    assert json.loads(index_path.read_text(encoding="utf-8"))["passes"]
+
+
+def test_content_hash_detects_change_despite_newer_index_mtime(monkeypatch, tmp_path: Path):
+    import os
+
+    pm = tmp_path / "pypto" / "python" / "pypto" / "ir" / "pass_manager.py"
+    pm.parent.mkdir(parents=True)
+    pm.write_text("passes.foo_pass()\n", encoding="utf-8")
+    index_path = tmp_path / "config" / "passes_index.json"
+    index_path.parent.mkdir()
+
+    monkeypatch.setattr(passes_index, "workspace_root", lambda: tmp_path)
+    monkeypatch.setattr(passes_index, "passes_index_path", lambda: index_path)
+
+    first = passes_index.load_passes_index()
+    assert [entry["name"] for entry in first["passes"]] == ["foo_pass"]
+
+    pm.write_text("passes.bar_pass()\n", encoding="utf-8")
+    index_mtime = index_path.stat().st_mtime
+    os.utime(pm, (index_mtime - 86_400, index_mtime - 86_400))
+    os.utime(index_path, (index_mtime, index_mtime))
+
+    result = passes_index.load_passes_index()
+    assert [entry["name"] for entry in result["passes"]] == ["bar_pass"]
+
+
+def test_corrupt_index_is_rebuilt(monkeypatch, tmp_path: Path):
+    pm = tmp_path / "pypto" / "python" / "pypto" / "ir" / "pass_manager.py"
+    pm.parent.mkdir(parents=True)
+    pm.write_text("passes.foo_pass()\n", encoding="utf-8")
+    index_path = tmp_path / "config" / "passes_index.json"
+    index_path.parent.mkdir()
+    index_path.write_text("{not json", encoding="utf-8")
+
+    monkeypatch.setattr(passes_index, "workspace_root", lambda: tmp_path)
+    monkeypatch.setattr(passes_index, "passes_index_path", lambda: index_path)
+
+    result = passes_index.load_passes_index()
+    assert [entry["name"] for entry in result["passes"]] == ["foo_pass"]
+
+
 @pytest.mark.workspace
 def test_healthy_index_has_no_warning():
     # The real workspace pass_manager.py yields passes and no warning.

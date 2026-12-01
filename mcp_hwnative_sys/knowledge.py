@@ -8,6 +8,7 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
 from mcp_hwnative_sys.doc_sections import build_section_toc, extract_section
+from mcp_hwnative_sys.offload import offload_blocking
 from mcp_hwnative_sys.paths import (
     abstractions_config_path,
     ascend_abstractions_config_path,
@@ -692,6 +693,15 @@ def knowledge_health_impl() -> dict[str, Any]:
     for path in config.get("notes_topics", {}).values():
         check_path(path)
 
+    # repository_meta drives list_repositories/layer_guide; stale canonical_docs
+    # or agent_rules paths should surface here instead of failing a repo audit.
+    for meta in load_repos_config().get("repository_meta", {}).values():
+        if not isinstance(meta, dict):
+            continue
+        for key in ("canonical_docs", "agent_rules"):
+            for path in meta.get(key, []) or []:
+                check_path(str(path))
+
     abstractions = load_abstractions()
     for card in abstractions.values():
         for path in card.get("paths", []):
@@ -708,10 +718,16 @@ def knowledge_health_impl() -> dict[str, Any]:
 
     # Surface a passes-index scrape failure (e.g. pass_manager.py refactored so
     # the extraction regex no longer matches) instead of silently reporting 0.
-    from mcp_hwnative_sys.passes_index import load_passes_index
+    from mcp_hwnative_sys.passes_index import (
+        load_passes_index,
+        passes_index_is_stale,
+        passes_source_path,
+    )
 
+    passes_index_stale_before = passes_index_is_stale()
     passes_index = load_passes_index()
     passes_index_warning = passes_index.get("warning")
+    passes_index_rebuilt = passes_index_stale_before and not passes_index_is_stale()
 
     # How much of pto-isa/PTOAS's real surface area the generated indices
     # actually cover -- self-reported so index staleness/drift shows up here
@@ -781,6 +797,9 @@ def knowledge_health_impl() -> dict[str, Any]:
         "skills_issues": skills_issues[:20],
         "pypto_pass_count": len(passes_index.get("passes", [])),
         "pypto_passes_index_warning": passes_index_warning,
+        "pypto_passes_source_present": passes_source_path().exists(),
+        "pypto_passes_index_stale": passes_index_is_stale(),
+        "pypto_passes_index_rebuilt": passes_index_rebuilt,
         "coverage": coverage,
         "scheduler_implementation_count": scheduler_implementation_count,
         "workload_count": workload_count,
@@ -893,6 +912,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         ]
 
     @mcp.tool()
+    @offload_blocking
     def route_task(
         task_type: Annotated[str, Field(description='Task type key — use list_task_types() to enumerate valid values, e.g. "distributed_codegen", "ascend_arch"')],
         detail: Annotated[str, Field(description="Optional free-text context (e.g. symbol or feature name) passed through to the routing output")] = "",
@@ -906,6 +926,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return list_knowledge_topics_impl()
 
     @mcp.tool()
+    @offload_blocking
     def read_doc(
         path: Annotated[str, Field(description='Document path. Paths starting with "content/" are MCP-owned (project-relative). All others are workspace-relative (e.g. "pypto-3.0-notes/arch.md"). Use list_knowledge_topics() to discover registered paths.')],
         max_chars: Annotated[int, Field(description="Maximum characters to return (500–50000)", ge=500, le=50000)] = 12000,
@@ -935,6 +956,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return search_abstractions_impl(query, max_results, fields, layer)
 
     @mcp.tool()
+    @offload_blocking
     def layer_guide(
         layer: Annotated[str, Field(description='Framework layer: "pypto", "ptoas", "pto-isa", "simpler", "pypto-lib", or "all".')],
         topic: Annotated[str, Field(description='Optional path substring to summarize up to 15 docs, e.g. "scheduler" or "models".')] = "",
@@ -945,6 +967,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return layer_guide_impl(layer, topic)
 
     @mcp.tool()
+    @offload_blocking
     def explain_scheduler(
         name: Annotated[str, Field(description='Scheduler level, engine, or implementation, e.g. "L3", "orchestrator", "hierarchical", "a2a3_host_build_graph".')],
     ) -> dict[str, Any]:
@@ -954,6 +977,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return explain_scheduler_impl(name)
 
     @mcp.tool()
+    @offload_blocking
     def list_workloads(
         name: Annotated[str, Field(description='Optional model directory name, e.g. "deepseek_v4_1_flash". Empty lists every pypto-lib workload.')] = "",
     ) -> dict[str, Any]:
@@ -963,6 +987,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return list_workloads_impl(name)
 
     @mcp.tool()
+    @offload_blocking
     def explain_task_queue() -> dict[str, Any]:
         """Read-only task-submit queue guide: which hosts require it, how to join, and the failure rules. Does not submit a job."""
         from mcp_hwnative_sys.task_queue import explain_task_queue_impl
@@ -970,6 +995,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return explain_task_queue_impl()
 
     @mcp.tool()
+    @offload_blocking
     def search_tracker(
         query: Annotated[str, Field(description='GitHub search query, e.g. "TMOV layout" or "is:issue label:bug".')],
         repo: Annotated[str, Field(description='Comma-separated repos. Default "PTOAS,pto-isa". Also pypto, simpler, pypto-lib, alias ptoas, or all.')] = "PTOAS,pto-isa",
@@ -985,6 +1011,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return result
 
     @mcp.tool()
+    @offload_blocking
     def pr_watch(
         repo: Annotated[str, Field(description='Single allowlisted repo, e.g. "pypto". "all" is rejected.')],
         number: Annotated[int, Field(description="Pull request number, e.g. 3248", ge=1)],
@@ -1010,6 +1037,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return result
 
     @mcp.tool()
+    @offload_blocking
     def explain_pass(
         name: Annotated[str, Field(description="Pass name from the Default pipeline, e.g. LowerCompositeOps. Case-insensitive fallback is applied.")],
     ) -> dict[str, Any]:
@@ -1019,6 +1047,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return explain_pass_impl(name)
 
     @mcp.tool()
+    @offload_blocking
     def program_status() -> dict[str, Any]:
         """Structured PR/plan status from status_prs.md (open PRs, blockers, plan cross-index)."""
         from mcp_hwnative_sys.program_status import program_status_impl
@@ -1026,6 +1055,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return program_status_impl()
 
     @mcp.tool()
+    @offload_blocking
     def collective_status(
         op: Annotated[str, Field(description='Optional collective op filter, e.g. "AllReduce" or "All-to-All" (substring match).')] = "",
         axis: Annotated[str, Field(description='Optional feature axis filter, e.g. "Dynamic NR" or "Simplex native kernel" (substring match).')] = "",
@@ -1051,6 +1081,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return verify_ladder_impl(changed_paths)
 
     @mcp.tool()
+    @offload_blocking
     def find_generated_artifacts(
         repo: Annotated[str, Field(description='Optional repository name (e.g. "pypto", "pypto-lib") to scope the search. Empty searches every repo\'s artifact roots.')] = "",
         kind: Annotated[str, Field(description="Optional artifact kind filter, e.g. passes_dump, pto_mlir, kernel_aic_cpp, orchestration_cpp, dfx_outputs")] = "",
@@ -1067,6 +1098,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return find_generated_artifacts_impl(repo=repo, kind=kind, program_hint=program_hint, max_results=max_results)
 
     @mcp.tool()
+    @offload_blocking
     def list_skills(
         repo: Annotated[str, Field(description='Optional repository/plugin name to scope the listing (e.g. "pypto", "simpler", "pypto-user"). Empty lists every repo\'s skills.')] = "",
     ) -> dict[str, Any]:
@@ -1076,6 +1108,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return list_skills_impl(repo)
 
     @mcp.tool()
+    @offload_blocking
     def find_skill(
         query: Annotated[str, Field(description='Keyword(s) to match across skill names and descriptions, e.g. "compare codegen", "ir trace", "profile"')],
         repo: Annotated[str, Field(description='Optional repo to scope the search (e.g. "simpler"). Empty searches all repos.')] = "",
@@ -1086,6 +1119,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return find_skill_impl(query, repo)
 
     @mcp.tool()
+    @offload_blocking
     def summarize_profile(
         run_dir: Annotated[str, Field(description="Path to a profiling campaign directory containing results.json. Accepts workspace-relative or absolute paths.")],
     ) -> dict[str, Any]:
@@ -1095,6 +1129,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return summarize_profile_impl(run_dir)
 
     @mcp.tool()
+    @offload_blocking
     def trace_contract(
         symbol_or_path: Annotated[str, Field(description='Symbol name or path to trace through the stack (e.g. "LowerHostTensorCollectives", "pypto/src/codegen/distributed/foo.cc"). Matched against abstraction cards, path-prefix rules, and contract artifacts.')],
     ) -> dict[str, Any]:
@@ -1125,11 +1160,13 @@ def register_knowledge(mcp: FastMCP) -> None:
         return trace_in_stack_impl(symbol_or_path)
 
     @mcp.tool()
+    @offload_blocking
     def knowledge_health() -> dict[str, Any]:
         """Check knowledge config health: missing paths, stale enriched docs, Ascend corpus, index build time."""
         return knowledge_health_impl()
 
     @mcp.tool()
+    @offload_blocking
     def ascend_env_check() -> dict[str, Any]:
         """Read-only Ascend/CANN environment check: devices, HCCL preload, Docker hints."""
         from mcp_hwnative_sys.ascend_env import ascend_env_check_impl
@@ -1137,6 +1174,7 @@ def register_knowledge(mcp: FastMCP) -> None:
         return ascend_env_check_impl()
 
     @mcp.tool()
+    @offload_blocking
     def generate_verify_handoff(
         repo: Annotated[str, Field(description='Repository name to verify, e.g. "pypto"')],
         branch: Annotated[str, Field(description="Branch name to check out on the NPU host")],

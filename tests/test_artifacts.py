@@ -77,6 +77,37 @@ def test_modified_timestamp_is_iso8601(fake_workspace: Path):
     assert modified.startswith("20") and "T" in modified and "+00:00" in modified
 
 
+def test_results_are_newest_first_and_cap_keeps_the_newest(fake_workspace: Path):
+    import os
+    import time
+
+    old = (
+        fake_workspace
+        / "pypto-lib"
+        / "build_output"
+        / "qwen_decode_20260908"
+        / "kernels"
+        / "aic"
+        / "qwen_decode_aic.cpp"
+    )
+    newer = fake_workspace / "pypto-lib" / "build_output" / "run2" / "kernels" / "aic" / "newer_aic.cpp"
+    _write(newer)
+
+    now = time.time()
+    os.utime(old, (now - 1000, now - 1000))
+    os.utime(newer, (now, now))
+
+    result = artifacts_mod.find_generated_artifacts_impl(kind="kernel_aic_cpp")
+    assert result["results"][0]["path"].endswith("newer_aic.cpp")
+    assert result["latest_by_kind"]["kernel_aic_cpp"]["path"].endswith("newer_aic.cpp")
+
+    capped = artifacts_mod.find_generated_artifacts_impl(kind="kernel_aic_cpp", max_results=1)
+    assert capped["count"] == 1
+    assert capped["total_matched"] == 2
+    assert capped["truncated"] is True
+    assert capped["results"][0]["path"].endswith("newer_aic.cpp")
+
+
 def test_unknown_kind_raises(fake_workspace: Path):
     with pytest.raises(ValueError, match="Unknown kind"):
         artifacts_mod.find_generated_artifacts_impl(kind="bogus")

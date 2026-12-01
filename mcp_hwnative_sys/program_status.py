@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -8,10 +9,24 @@ from typing import Any
 from mcp_hwnative_sys.paths import project_root, workspace_root
 
 _PR_NUM_RE = re.compile(r"#(\d+)")
+_STATUS_SOURCE = "pypto-3.0-notes/pr_plans/status_prs.md"
 
 
 def program_status_path() -> Path:
     return project_root() / "config" / "program_status.json"
+
+
+def _status_source_path() -> Path:
+    return workspace_root() / _STATUS_SOURCE
+
+
+def _source_meta(text: str) -> dict[str, str]:
+    """Content fingerprint so a checked-out/git-restored cache is not trusted
+    just because its filesystem mtime happens to be newer than the source."""
+    return {
+        "path": _STATUS_SOURCE,
+        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+    }
 
 
 def _parse_pr_row(cells: list[str]) -> dict[str, Any] | None:
@@ -157,10 +172,12 @@ def re_search_dashboard(text: str) -> dict[str, int] | None:
 
 
 def sync_program_status_from_workspace() -> dict[str, Any]:
-    status_md = workspace_root() / "pypto-3.0-notes/pr_plans/status_prs.md"
+    status_md = _status_source_path()
     if not status_md.exists():
         return {"error": f"Missing {status_md}"}
-    parsed = parse_status_prs_markdown(status_md.read_text(encoding="utf-8"))
+    text = status_md.read_text(encoding="utf-8")
+    parsed = parse_status_prs_markdown(text)
+    parsed["source_meta"] = _source_meta(text)
     # Best-effort cache write: a read-only config/ must not make the
     # program_status read-path tool fail — the parsed data is returned regardless.
     try:
@@ -172,16 +189,48 @@ def sync_program_status_from_workspace() -> dict[str, Any]:
 
 def load_program_status() -> dict[str, Any]:
     path = program_status_path()
-    if path.exists() and not _cache_is_stale(path):
-        return json.loads(path.read_text(encoding="utf-8"))
-    return sync_program_status_from_workspace()
+    cached: dict[str, Any] | None = None
+    if path.exists():
+        try:
+            cached = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            cached = None
+        if cached is not None and not _cache_is_stale(path, cached):
+            return cached
+
+    # Missing, corrupt, or stale cache: reparse the markdown. If the source is
+    # unavailable, still serve the last good cache rather than failing.
+    synced = sync_program_status_from_workspace()
+    if "error" not in synced:
+        return synced
+    if cached is not None:
+        return {**cached, "cache_note": "source unavailable; serving cached copy"}
+    return synced
 
 
-def _cache_is_stale(cache_path: Path) -> bool:
+def _cache_is_stale(cache_path: Path, cached: dict[str, Any] | None = None) -> bool:
     """The JSON under config/ is a *derived* copy of status_prs.md. Serving it after the
     markdown changed keeps reporting PRs as open long after they merged (seen: a cache
-    frozen at 2026-10-12 while the notes were synced daily)."""
-    source = workspace_root() / "pypto-3.0-notes/pr_plans/status_prs.md"
+    frozen at 2026-10-12 while the notes were synced daily).
+
+    Prefer the stored content hash: git checkout/restore gives the cache a new
+    mtime, so an mtime-only check trusts stale checked-in data.
+    """
+    source = _status_source_path()
+    try:
+        text = source.read_text(encoding="utf-8")
+    except OSError:
+        return False  # source unavailable: keep the last good cache
+
+    if cached is None:
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return False
+    meta = cached.get("source_meta") if isinstance(cached, dict) else None
+    if isinstance(meta, dict) and isinstance(meta.get("sha256"), str):
+        return hashlib.sha256(text.encode("utf-8")).hexdigest() != meta["sha256"]
+
     try:
         return source.stat().st_mtime > cache_path.stat().st_mtime
     except OSError:
