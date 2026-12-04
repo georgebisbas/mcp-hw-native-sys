@@ -26,6 +26,7 @@ from mcp_hwnative_sys.knowledge import (
     register_knowledge,
 )
 from mcp_hwnative_sys.offload import offload_blocking
+from mcp_hwnative_sys.paper import paper_section_completions, paper_write_modes, register_paper
 from mcp_hwnative_sys.programs import match_program_hints
 from mcp_hwnative_sys.paths import (
     git_command,
@@ -1669,6 +1670,7 @@ def read_file(
 
 
 register_knowledge(mcp)
+register_paper(mcp)
 
 
 @mcp.tool()
@@ -1754,6 +1756,24 @@ def _apply_tool_annotations() -> None:
             tool.annotations = WRITE_ANNOTATIONS
 
 
+def _paper_completion_ids() -> list[str]:
+    """Paper ids for completion; never raises, so completion stays available."""
+    try:
+        from mcp_hwnative_sys.paths import load_papers_config
+
+        return sorted(load_papers_config().get("papers", {}))
+    except Exception:
+        return []
+
+
+def _completion_argument(context: Any, name: str) -> str:
+    """Read an already-supplied prompt argument out of the completion context."""
+    try:
+        return str((getattr(context, "arguments", None) or {}).get(name, "") or "")
+    except Exception:
+        return ""
+
+
 @mcp.completion()
 async def _complete_prompt_or_resource(ref, argument, context=None):
     """Offer completion values for the server's prompt arguments.
@@ -1771,6 +1791,9 @@ async def _complete_prompt_or_resource(ref, argument, context=None):
             "start_distributed_work:focus": ["collectives", "host_collectives", "codegen", "runtime", "inference"],
             "start_ascend_work:focus": ["arch", "tuning", "hccl", "runtime", "verify"],
             "debug_codegen_work:focus": ["passes", "pto", "kernel", "orch", "runtime"],
+            "paper_write:mode": paper_write_modes(),
+            "paper_write:paper": _paper_completion_ids(),
+            "paper_write:section": paper_section_completions(_completion_argument(context, "paper")),
         }
         values = prompt_values.get(f"{ref.name}:{argument.name}", [])
     elif isinstance(ref, ResourceTemplateReference):

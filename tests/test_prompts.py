@@ -28,6 +28,7 @@ def test_all_prompts_are_registered():
         "start_npu_verify",
         "debug_codegen_work",
         "finish_work",
+        "paper_write",
     } <= registered
 
 
@@ -82,6 +83,34 @@ def test_finish_work_prompt_closes_the_loop():
     assert "verify_ladder" in text
     assert "generate_verify_handoff" in text
     assert "clang-tidy" in text
+
+
+def test_paper_write_prompt_sequences_the_writing_flow():
+    text = _prompt_text("paper_write", {"section": "4.3", "mode": "revise"})
+    for expected in (
+        "find_skill",
+        "read_doc",
+        "paper_outline",
+        "paper_context",
+        "cite_lookup",
+        "paper_lint",
+        "manuscript.md",
+        "Stop when",
+    ):
+        assert expected in text
+
+
+def test_paper_write_prompt_interpolates_section_and_mode():
+    text = _prompt_text("paper_write", {"section": "2.4", "mode": "cite"})
+    assert 'section="2.4"' in text
+    assert "Mode: cite" in text
+    assert "GENERATED: never edit it" in text
+
+
+def test_paper_write_prompt_forbids_editing_the_generated_tex():
+    text = _prompt_text("paper_write")
+    assert "latex/main.tex" in text
+    assert "never edit" in text.lower()
 
 
 def test_route_task_returns_expected_shape():

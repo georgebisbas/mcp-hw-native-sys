@@ -26,6 +26,19 @@
       "files": [
         "pypto-tooling/debugging_skills/SKILL.md"
       ]
+    },
+    "pypto-3.0-notes": {
+      "dir": "pypto-3.0-notes/.claude/skills"
+    },
+    "pypto-3.0-notes/paper": {
+      "files": [
+        "pypto-3.0-notes/paper/SKILL.md"
+      ]
+    },
+    "pypto-3.0-notes/devito-npu-paper": {
+      "files": [
+        "pypto-3.0-notes/devito-npu-paper/SKILL.md"
+      ]
     }
   }
 }

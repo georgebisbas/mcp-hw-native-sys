@@ -191,6 +191,19 @@ I/O-heavy tools (subprocess, network, or filesystem-walking work — e.g. `repos
 | `generate_verify_handoff` | Markdown handoff for a human to run NPU verification. On queue hosts the commands are wrapped in `task-submit --device auto` with `$TASK_DEVICE` inside `--run`. `LD_PRELOAD` is not exported in the client shell |
 | `summarize_profile` | Summarize a `pypto-profiling/` campaign directory (`results.json`, anomalies) |
 
+### Paper writing (`mcp_hwnative_sys/paper.py`)
+
+Manuscripts in `pypto-3.0-notes` (`paper/`, `devito-npu-paper/`, `xdsl-pypto-ideas/`) are registered in `config/papers.json`, together with the notes and literature roots that back them. All four tools are read-only: the server never edits a manuscript and never runs the paper build.
+
+| Tool | Purpose |
+|------|---------|
+| `paper_outline` | Section tree (words, subtree words, citations, placeholders), totals, build staleness, and the open reviewer-hardening backlog parsed from the author notes. Call with no arguments to list the registered papers |
+| `paper_context` | Ranked retrieval over the paper's markdown corpus (literature vault, engineering notes, the paper directory). Frontmatter-aware: title/tag/heading hits outrank body hits, body counts saturate, idf demotes ubiquitous terms, deprecated and stale notes are penalised. `section=` seeds the query from that section's own text and returns the terms used as `expanded_terms` |
+| `cite_lookup` | `mode=search` ranks bib entries (with `cited`, the citing sections, and a ready `\cite{}`) plus literature notes matched to the bibliography by DOI, arXiv id, or title overlap. `mode=audit` lists uncited entries, unmatched notes with a BibTeX stub, duplicate keys, and `\cite{}`s that have no entry. With `section=` it also flags named prior systems that carry no citation |
+| `paper_lint` | Mechanical checks from the paper's own `SKILL.md`: em-dash, banned meta-commentary, literal `Table N`, unresolved placeholders, broken `\ref{}`/`§` references, missing or duplicate bibkeys (errors), plus forward references, undefined acronyms, long sentences, load-bearing parentheticals, and number conflicts (advisory). Reports md↔tex drift by mtime and heading comparison, lists the build commands for the agent to run, and returns the judgment rules (R0, R3, R4, R6) as an `agent_review_checklist` it does not score |
+
+The corpus index is built in-process and cached for 30 s, keyed on the mtime and size of every indexed file, so an edited note is picked up without a restart; only changed files are re-read. `corpus_limits` in `config/papers.json` caps per-file and total bytes, and skipped files are reported in the result.
+
 ## MCP resources
 
 Fixed URIs, read via an MCP resource client (or by finding the matching path via `read_doc`/`list_knowledge_topics`):
@@ -207,6 +220,7 @@ Fixed URIs, read via an MCP resource client (or by finding the matching path via
 | `flows/*` | `flows/compile_to_device`, `flows/matmul_demo`, `flows/distributed_allreduce`, `flows/dependency_triangle`, `flows/performance` | End-to-end worked examples |
 | `tools/*` | `tools/sim_docker_workflow`, `tools/clang_tidy_workflow`, `tools/gate_pr_workflow`, `tools/test_standards`, `tools/pr_watch_workflow` | MCP-owned task workflows (sim-Docker loop, mandatory clang-tidy step, PR gate, PR test standards, PR watch) |
 | `debug/*` | `debug/codegen-inspection` | Pipeline-wide map of generated-code inspection: per-stage artifact → flag/API → output path → inspection tool/skill |
+| `paper/*` | `paper/manuscript`, `paper/rules`, `paper/author-notes`, `paper/devito-npu` | Research manuscripts, their writing rules, and author working notes |
 | `notes/*` | see notes topics below | Enriched notes (secondary tier) |
 
 **Doc tiers** (returned by `read_doc`/`route_task`): `canonical` (sibling repo docs — authoritative) > `enriched` (`pypto-3.0-notes` — secondary, check `last_verified`) > `design` (`pypto_top_level_documents` — forward-looking proposals, non-canonical) > `mcp-owned` (`content/` — this server's own decision-tree docs) > `ephemeral` (`pr_plans/`, `pull_requests/` — living/scratch, refused by `read_doc`, use `program_status`/`collective_status` instead).
@@ -225,6 +239,7 @@ Fixed URIs, read via an MCP resource client (or by finding the matching path via
 | `start_npu_verify` | — | Developer-only: hand off to real-NPU container verification (agent must not run this itself — see the prompt body for the exact gate) |
 | `finish_work` | — | Closing loop: verify_ladder → agent_verify_tasks → clang-tidy (if C++ changed) → generate_verify_handoff for the NPU-gated remainder |
 | `debug_codegen_work` | `focus`: `passes` / `pto` / `kernel` / `orch` / `runtime` | Debug a compile/lowering/codegen bug by inspecting generated code at each pipeline stage (route → catalog → find artifacts → inspect → fix → verify) |
+| `paper_write` | `paper` (default from `config/papers.json`), `section` (e.g. `4.3`), `mode`: `draft` / `revise` / `review` / `cite` / `backlog` / `tighten` | Write or revise a research manuscript: rules first, then outline, section, notes/literature context, citations, edit, lint, build check |
 
 Each prompt returns a short markdown playbook naming the exact tool-call sequence for that kind of work.
 
@@ -275,6 +290,7 @@ Read `hw-native-sys://notes/host_collectives` before resuming fork work in this 
 | `config/repos.json` | Workspace root, repo paths, named tasks, `repository_meta` | Hand-maintained |
 | `config/knowledge.json` | Task routes, resources, notes topics | Hand-maintained |
 | `config/skills.json` | Repo → agent-skill directory map (inventory read live from each repo's SKILL.md frontmatter) | Hand-maintained |
+| `config/papers.json` | Registered papers: manuscript, bibliography, author notes, writing rules, generated LaTeX, build commands, retrieval corpus roots, backlog format, and per-paper lint allowlists | Hand-maintained |
 | `config/entrypoints.json` | Per-repo code entrypoints, by area | Hand-maintained |
 | `config/abstractions.json` | Hand-curated compiler/stack concept cards | Hand-maintained — **always wins** over generated cards on name collision |
 | `config/ascend_abstractions.json` | Ascend hardware, arch, HCCL concept cards | Hand-maintained, merged into the same abstraction index as `abstractions.json` |

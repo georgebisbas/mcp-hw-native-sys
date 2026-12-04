@@ -459,7 +459,7 @@ def list_knowledge_topics_impl() -> dict[str, Any]:
             {"topic": key, "uri": f"hw-native-sys://notes/{key}"}
             for key in sorted(notes_topics)
         ],
-        "prompts": ["start_compiler_work", "start_distributed_work", "start_ascend_work", "start_npu_verify", "debug_codegen_work", "finish_work"],
+        "prompts": ["start_compiler_work", "start_distributed_work", "start_ascend_work", "start_npu_verify", "debug_codegen_work", "finish_work", "paper_write"],
     }
 
 

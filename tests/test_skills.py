@@ -115,3 +115,12 @@ def test_real_workspace_smoke():
     assert index["total_skills"] > 10
     assert "pypto" in index["repos"]
     assert "simpler" in index["repos"]
+
+
+@pytest.mark.workspace("pypto-3.0-notes")
+def test_paper_writing_skills_are_discoverable_and_disambiguated():
+    matches = skills_mod.find_skill_impl("paper")["matches"]
+    writing = [m for m in matches if m["name"] == "paper-writing"]
+    # Both papers ship a card named paper-writing, so the repo key must differ.
+    assert len(writing) == len({m["repo"] for m in writing}) == len(writing)
+    assert any("academic-pptx" == m["name"] for m in matches)

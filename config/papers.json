@@ -1,0 +1,382 @@
+{
+  "version": "1.0.0",
+  "default_paper": "pypto",
+  "papers": {
+    "pypto": {
+      "title": "PyPTO: A Tile-Centric DSL and Compiler Framework for Ascend-Native Distributed Inference",
+      "repo": "pypto-3.0-notes",
+      "root": "pypto-3.0-notes/paper",
+      "manuscript": "pypto-3.0-notes/paper/manuscript.md",
+      "author_notes": "pypto-3.0-notes/paper/notes.md",
+      "bib": "pypto-3.0-notes/paper/references.bib",
+      "rules_skill": "pypto-3.0-notes/paper/SKILL.md",
+      "generated_tex": "pypto-3.0-notes/paper/latex/main.tex",
+      "generator": "pypto-3.0-notes/paper/tools/md2tex.py",
+      "generator_inputs": ["pypto-3.0-notes/paper/latex/table_specs.json"],
+      "build": {
+        "cwd": "pypto-3.0-notes",
+        "commands": {
+          "generate": "make -C paper generate",
+          "check": "make -C paper check",
+          "pdf": "make -C paper pdf",
+          "style": "make -C paper style",
+          "figures-check": "make -C paper figures-check"
+        }
+      },
+      "corpus_roots": [
+        {
+          "path": "pypto-3.0-notes/research/notes",
+          "kind": "literature",
+          "weight": 1.3
+        },
+        {
+          "path": "pypto-3.0-notes/paper",
+          "kind": "paper",
+          "weight": 1.2
+        },
+        {
+          "path": "pypto-3.0-notes/architecture",
+          "kind": "notes",
+          "weight": 1.0
+        },
+        {
+          "path": "pypto-3.0-notes/abstractions",
+          "kind": "notes",
+          "weight": 1.0
+        },
+        {
+          "path": "pypto-3.0-notes/distributed",
+          "kind": "notes",
+          "weight": 1.0
+        },
+        {
+          "path": "pypto-3.0-notes/infrastructure",
+          "kind": "notes",
+          "weight": 1.0
+        },
+        {
+          "path": "pypto-3.0-notes/collectives_benchmarking",
+          "kind": "notes",
+          "weight": 0.9
+        },
+        {
+          "path": "pypto-3.0-notes/performance_tuning",
+          "kind": "notes",
+          "weight": 0.9
+        },
+        {
+          "path": "pypto-3.0-notes/research_notes",
+          "kind": "literature",
+          "weight": 0.9
+        },
+        {
+          "path": "pypto-3.0-notes/simpler",
+          "kind": "notes",
+          "weight": 0.8
+        },
+        {
+          "path": "pypto-3.0-notes/memories",
+          "kind": "notes",
+          "weight": 0.8
+        },
+        {
+          "path": "pypto-3.0-notes/pypto-lib-status",
+          "kind": "notes",
+          "weight": 0.8
+        }
+      ],
+      "corpus_exclude": [
+        "pypto-3.0-notes/paper/2607.16100",
+        "pypto-3.0-notes/paper/latex",
+        "pypto-3.0-notes/research/index",
+        "pypto-3.0-notes/research/raw"
+      ],
+      "corpus_limits": {
+        "max_file_bytes": 1048576,
+        "max_files": 2000,
+        "max_total_bytes": 33554432
+      },
+      "backlog": {
+        "section": "Reviewer-Hardening Backlog",
+        "item_pattern": "^#{3,4}\\s+(?P<id>RH-\\d+[a-z]?):\\s*(?P<title>.*?)\\s*$",
+        "status_pattern": "\\*\\*\\[(?P<status>[^\\]]+)\\]\\*\\*",
+        "effort_pattern": "effort:\\s*(?P<effort>[a-z]+)",
+        "open_statuses": ["SCAFFOLDED", "DEFERRED", "PARTIAL", "DECIDED", "AWAITING VERIFICATION", "STALE", "TBD"]
+      },
+      "lint": {
+        "acronym_allowlist": [
+          "AI",
+          "API",
+          "CANN",
+          "CI",
+          "CPU",
+          "DMA",
+          "DSL",
+          "FIFO",
+          "GM",
+          "HBM",
+          "HCCL",
+          "HCCS",
+          "ID",
+          "IR",
+          "ISA",
+          "MLIR",
+          "MPI",
+          "HPC",
+          "NCCL",
+          "NPU",
+          "SSA",
+          "UB",
+          "GPU",
+          "LLM",
+          "MoE",
+          "RDMA",
+          "SIMD",
+          "TP",
+          "EP",
+          "DP",
+          "CP",
+          "PP",
+          "A2",
+          "A3",
+          "A5",
+          "L0",
+          "L0A",
+          "L0B",
+          "L0C",
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "V4",
+          "CUBE",
+          "VECTOR",
+          "HOST",
+          "SHARED",
+          "MIXED",
+          "CHIP",
+          "PTOAS",
+          "GC3",
+          "GSPMD",
+          "MSCCL",
+          "TACCL",
+          "TECCL",
+          "MTE",
+          "AIC",
+          "AIV",
+          "AICPU"
+        ],
+        "project_names": [
+          "PyPTO",
+          "PTOAS",
+          "Ascend",
+          "Lingqu",
+          "UnifiedBus",
+          "SuperPoD",
+          "AICore",
+          "DeepSeek",
+          "Qwen",
+          "Kimi"
+        ],
+        "tex_structural_exceptions": ["abstract", "appendices"],
+        "forward_ref_exempt_sections": ["Abstract", "1", "1.1", "1.2", "1.3", "1.4", "1.5"],
+        "tracked_quantities": [
+          "contribution",
+          "contributions",
+          "section",
+          "sections",
+          "pass",
+          "passes",
+          "model",
+          "models",
+          "kernel",
+          "kernels",
+          "expert",
+          "experts",
+          "property",
+          "properties"
+        ],
+        "long_sentence_words": 45,
+        "parenthetical_words": 12
+      }
+    },
+    "devito-npu": {
+      "title": "An Ascend NPU Backend for Devito",
+      "repo": "pypto-3.0-notes",
+      "root": "pypto-3.0-notes/devito-npu-paper",
+      "manuscript": "pypto-3.0-notes/devito-npu-paper/manuscript.md",
+      "author_notes": "pypto-3.0-notes/devito-npu-paper/notes.md",
+      "claim_ledger": "pypto-3.0-notes/devito-npu-paper/sources.md",
+      "bib": "pypto-3.0-notes/devito-npu-paper/references.bib",
+      "rules_skill": "pypto-3.0-notes/devito-npu-paper/SKILL.md",
+      "generated_tex": "pypto-3.0-notes/devito-npu-paper/latex/main.tex",
+      "build": {
+        "cwd": "pypto-3.0-notes",
+        "commands": {
+          "generate": "make -C devito-npu-paper generate",
+          "check": "make -C devito-npu-paper check",
+          "pdf": "make -C devito-npu-paper pdf"
+        }
+      },
+      "corpus_roots": [
+        {
+          "path": "pypto-3.0-notes/research/notes",
+          "kind": "literature",
+          "weight": 1.3
+        },
+        {
+          "path": "pypto-3.0-notes/devito-npu-paper",
+          "kind": "paper",
+          "weight": 1.2
+        },
+        {
+          "path": "pypto-3.0-notes/architecture",
+          "kind": "notes",
+          "weight": 0.9
+        },
+        {
+          "path": "pypto-3.0-notes/abstractions",
+          "kind": "notes",
+          "weight": 0.8
+        }
+      ],
+      "corpus_exclude": [
+        "pypto-3.0-notes/devito-npu-paper/latex",
+        "pypto-3.0-notes/devito-npu-paper/sources/devito",
+        "pypto-3.0-notes/research/index",
+        "pypto-3.0-notes/research/raw"
+      ],
+      "corpus_limits": {
+        "max_file_bytes": 1048576,
+        "max_files": 2000,
+        "max_total_bytes": 33554432
+      },
+      "backlog": {
+        "section": "Reviewer-hardening backlog (before submission)",
+        "item_pattern": "^-\\s+(?P<title>.+)$",
+        "status_pattern": "\\*\\*\\[(?P<status>[^\\]]+)\\]\\*\\*",
+        "effort_pattern": "effort:\\s*(?P<effort>[a-z]+)",
+        "open_statuses": ["SCAFFOLDED", "DEFERRED", "PARTIAL", "DECIDED", "AWAITING VERIFICATION", "STALE", "TBD"]
+      },
+      "lint": {
+        "acronym_allowlist": [
+          "AI",
+          "API",
+          "CANN",
+          "CFP",
+          "CPU",
+          "DMA",
+          "DSL",
+          "FD",
+          "GPU",
+          "HBM",
+          "IR",
+          "ISA",
+          "MPI",
+          "MLIR",
+          "NPU",
+          "PDE",
+          "RAM",
+          "SSA",
+          "TTI",
+          "UB",
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "AIC",
+          "AIV",
+          "AICPU",
+          "MTE",
+          "PTO",
+          "CSE",
+          "JIT",
+          "IET",
+          "SIMD",
+          "OMP",
+          "TOMS"
+        ],
+        "project_names": ["Devito", "PyPTO", "PTOAS", "Ascend", "StencilIR", "Clusters", "NumPy", "PyTorch", "Dask"],
+        "tex_structural_exceptions": ["abstract", "appendices", "acknowledgments", "references"],
+        "forward_ref_exempt_sections": ["Abstract", "1", "1.1", "1.2", "1.3"],
+        "tracked_quantities": [
+          "stage",
+          "stages",
+          "rung",
+          "rungs",
+          "kernel",
+          "kernels",
+          "node",
+          "nodes",
+          "device",
+          "devices"
+        ],
+        "long_sentence_words": 45,
+        "parenthetical_words": 12
+      }
+    },
+    "tasktile": {
+      "title": "TaskTile (xDSL/PyPTO ideas paper)",
+      "repo": "pypto-3.0-notes",
+      "root": "pypto-3.0-notes/xdsl-pypto-ideas",
+      "manuscript": "pypto-3.0-notes/xdsl-pypto-ideas/tasktile-paper.md",
+      "bib": "pypto-3.0-notes/xdsl-pypto-ideas/tasktile-paper.bib",
+      "generated_tex": "pypto-3.0-notes/xdsl-pypto-ideas/tasktile-paper.tex",
+      "rules_skill": "pypto-3.0-notes/paper/SKILL.md",
+      "build": {
+        "cwd": "pypto-3.0-notes/xdsl-pypto-ideas",
+        "commands": {
+          "pdf": "make"
+        }
+      },
+      "corpus_roots": [
+        {
+          "path": "pypto-3.0-notes/research/notes",
+          "kind": "literature",
+          "weight": 1.3
+        },
+        {
+          "path": "pypto-3.0-notes/xdsl-pypto-ideas",
+          "kind": "paper",
+          "weight": 1.2
+        },
+        {
+          "path": "pypto-3.0-notes/architecture",
+          "kind": "notes",
+          "weight": 0.9
+        }
+      ],
+      "corpus_exclude": ["pypto-3.0-notes/research/index", "pypto-3.0-notes/research/raw"],
+      "corpus_limits": {
+        "max_file_bytes": 1048576,
+        "max_files": 2000,
+        "max_total_bytes": 33554432
+      },
+      "lint": {
+        "acronym_allowlist": [
+          "AI",
+          "API",
+          "DSL",
+          "GPU",
+          "IR",
+          "ISA",
+          "MLIR",
+          "NPU",
+          "SSA",
+          "UB",
+          "PTO",
+          "SPMD",
+          "MPMD",
+          "xDSL"
+        ],
+        "project_names": ["PyPTO", "PTOAS", "Ascend", "xDSL", "TaskTile"],
+        "tex_structural_exceptions": ["abstract", "appendices", "artifact", "references", "acknowledgments"],
+        "forward_ref_exempt_sections": ["Abstract", "1"],
+        "tracked_quantities": ["task", "tasks", "tile", "tiles"],
+        "long_sentence_words": 45,
+        "parenthetical_words": 12
+      }
+    }
+  }
+}

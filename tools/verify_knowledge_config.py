@@ -107,7 +107,31 @@ def main() -> int:
     else:
         errors.append("Missing skills config: config/skills.json")
 
+    # Papers registry: every configured paper artifact must exist on disk.
+    papers_cfg_path = CONFIG_DIR / "papers.json"
+    if papers_cfg_path.exists():
+        papers_cfg = json.loads(papers_cfg_path.read_text(encoding="utf-8"))
+        default_paper = papers_cfg.get("default_paper", "")
+        papers = papers_cfg.get("papers", {}) or {}
+        if default_paper and default_paper not in papers:
+            errors.append(f"papers.json default_paper is not registered: {default_paper}")
+        for paper_id, entry in papers.items():
+            for key in ("manuscript", "bib", "author_notes", "rules_skill", "generated_tex", "generator", "claim_ledger"):
+                rel = entry.get(key)
+                if rel and not (root / rel).exists():
+                    errors.append(f"Missing paper {key} [{paper_id}]: {rel}")
+            for rel in entry.get("generator_inputs", []):
+                if rel and not (root / rel).exists():
+                    errors.append(f"Missing paper generator input [{paper_id}]: {rel}")
+            for item in entry.get("corpus_roots", []):
+                rel = item.get("path", "")
+                if rel and not (root / rel).is_dir():
+                    warnings.append(f"Paper corpus root not a directory [{paper_id}]: {rel}")
+    else:
+        errors.append("Missing papers config: config/papers.json")
+
     print(f"Workspace: {root}")
+    print(f"Papers: {len(json.loads(papers_cfg_path.read_text(encoding='utf-8')).get('papers', {})) if papers_cfg_path.exists() else 0}")
     print(f"Routes: {len(config.get('routes', {}))}")
     print(f"Abstractions: {len(abstractions)}")
     print(f"Errors: {len(errors)}")

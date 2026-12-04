@@ -81,6 +81,35 @@ def test_task_type_completion_is_derived_from_config():
     assert "pto_isa" in result.values
 
 
+def test_paper_tools_are_read_only():
+    for name in ("paper_outline", "paper_context", "cite_lookup", "paper_lint"):
+        tool = _tool(name)
+        assert tool.outputSchema is not None, name
+        assert tool.annotations.readOnlyHint is True, name
+        assert tool.annotations.destructiveHint is False, name
+
+
+def test_paper_write_completion_offers_modes_and_papers():
+    modes = asyncio.run(
+        server._complete_prompt_or_resource(
+            PromptReference(type="ref/prompt", name="paper_write"),
+            CompletionArgument(name="mode", value="ci"),
+            None,
+        )
+    )
+    assert modes.values == ["cite"]
+
+    papers = asyncio.run(
+        server._complete_prompt_or_resource(
+            PromptReference(type="ref/prompt", name="paper_write"),
+            CompletionArgument(name="paper", value=""),
+            None,
+        )
+    )
+    # Paper ids come from config/papers.json, which ships with the server.
+    assert "pypto" in papers.values
+
+
 def _pin_developer_only_repo(monkeypatch, tmp_path):
     repo = server.RepoConfig("pypto", tmp_path)
     spec = server.TaskSpec(

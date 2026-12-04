@@ -23,6 +23,10 @@ def knowledge_config_path() -> Path:
     return project_root() / "config" / "knowledge.json"
 
 
+def papers_config_path() -> Path:
+    return project_root() / "config" / "papers.json"
+
+
 def entrypoints_config_path() -> Path:
     return project_root() / "config" / "entrypoints.json"
 
@@ -94,6 +98,10 @@ def load_json_cached(path: Path) -> Any:
 
 def load_repos_config() -> dict[str, Any]:
     return load_json_cached(repos_config_path())
+
+
+def load_papers_config() -> dict[str, Any]:
+    return load_json_cached(papers_config_path())
 
 
 def workspace_root(raw_config: dict[str, Any] | None = None) -> Path:

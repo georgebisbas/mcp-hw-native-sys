@@ -265,6 +265,27 @@
         "pypto.wiki/Weekly-Changes.md"
       ],
       "max_chars": 4000
+    },
+    "paper/manuscript": {
+      "path": "pypto-3.0-notes/paper/manuscript.md",
+      "max_chars": 16000,
+      "tier": "enriched"
+    },
+    "paper/rules": {
+      "path": "pypto-3.0-notes/paper/SKILL.md",
+      "max_chars": 16000,
+      "tier": "enriched"
+    },
+    "paper/author-notes": {
+      "path": "pypto-3.0-notes/paper/notes.md",
+      "max_chars": 12000,
+      "tier": "enriched",
+      "section_hint": "Reviewer-Hardening Backlog (Placeholders to Fill)"
+    },
+    "paper/devito-npu": {
+      "path": "pypto-3.0-notes/devito-npu-paper/manuscript.md",
+      "max_chars": 16000,
+      "tier": "enriched"
     }
   },
   "notes_topics": {
