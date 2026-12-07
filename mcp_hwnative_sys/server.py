@@ -1326,7 +1326,7 @@ def _run_task_sync(
                 "note": (
                     f"No NPU detected and sim Docker image '{image}' is not present. "
                     "Build it first from pypto-docker: "
-                    f"`cd ../pypto-docker && docker build -t {image} -f Dockerfile.{repo}.sim.ubuntu22.04 .` "
+                    f"`cd ../../huawei-csl/pypto-docker && docker build -t {image} -f Dockerfile.{repo}.sim.ubuntu22.04 .` "
                     "(for pypto also docker_build_sim). Then re-run this task — it will "
                     "auto-redirect into the container."
                 ),
@@ -1463,7 +1463,7 @@ def _run_command_sync(
         raise ValueError(
             "No NPU reachable — building/testing on the local repo is disallowed by "
             "policy. Run this inside the sim Docker image instead: "
-            "`cd ../pypto-docker && docker build -t pypto3-hw-native-sys:sim -f Dockerfile.hw-native-sys.sim.ubuntu22.04 .` "
+            "`cd ../../huawei-csl/pypto-docker && docker build -t pypto3-hw-native-sys:sim -f Dockerfile.hw-native-sys.sim.ubuntu22.04 .` "
             "(and the simpler/pypto-lib sim images), then `docker run --rm -v <repo>:/opt/<repo> <image> bash -lc '...'`. "
             "For a named task, use run_task — it auto-redirects into the container."
         )
