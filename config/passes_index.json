@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "generated_from": "pypto/python/pypto/ir/pass_manager.py",
   "strategy": "Default",
-  "pypto_pass_count": 60,
+  "pypto_pass_count": 20,
   "passes": [
     {
       "name": "lower_graph_for_runtime",
@@ -158,16 +158,16 @@
       ]
     },
     {
-      "name": "lower_composite_ops",
+      "name": "verify_backend_capabilities",
       "order": 18,
       "phase": "3_tile_layout",
       "strategy": "Default",
       "verify_tasks": [
-        "pypto:system_tests_sim"
+        "pypto:unit_tests_fast"
       ]
     },
     {
-      "name": "flatten_tile_nd_to_2d",
+      "name": "get_default_verification_level",
       "order": 19,
       "phase": "3_tile_layout",
       "strategy": "Default",
@@ -176,369 +176,9 @@
       ]
     },
     {
-      "name": "block_nz_tensor_views",
+      "name": "get_default_diagnostic_phase",
       "order": 20,
       "phase": "3_tile_layout",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "legalize_mx_scale_tensor_views",
-      "order": 21,
-      "phase": "3_tile_layout",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "legalize_tile_cast",
-      "order": 22,
-      "phase": "4_cross_core_scheduling",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "auto_tile_matmul_l0",
-      "order": 23,
-      "phase": "4_cross_core_scheduling",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "canonicalize_tile_slice",
-      "order": 24,
-      "phase": "4_cross_core_scheduling",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "infer_tile_memory_space",
-      "order": 25,
-      "phase": "4_cross_core_scheduling",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "insert_mx_scale_addr",
-      "order": 26,
-      "phase": "4_cross_core_scheduling",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "resolve_backend_op_layouts",
-      "order": 27,
-      "phase": "5_memory",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "lower_auto_vector_split",
-      "order": 28,
-      "phase": "5_memory",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "expand_mixed_kernel",
-      "order": 29,
-      "phase": "5_memory",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "inject_gm_pipe_buffer",
-      "order": 30,
-      "phase": "5_memory",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "split_vector_kernel",
-      "order": 31,
-      "phase": "5_memory",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "stamp_tfree_split",
-      "order": 32,
-      "phase": "5_memory",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "normalize_return_order",
-      "order": 33,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:codegen_tests"
-      ]
-    },
-    {
-      "name": "skew_cross_core_pipeline",
-      "order": 34,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "lower_pipeline_to_slots",
-      "order": 35,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "lower_pipeline_loops",
-      "order": 36,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "canonicalize_io_order",
-      "order": 37,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "materialize_tensor_strides",
-      "order": 38,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "materialize_simt_outputs",
-      "order": 39,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "specialize_simt_helpers",
-      "order": 40,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "init_mem_ref",
-      "order": 41,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "materialize_semantic_aliases",
-      "order": 42,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "memory_reuse",
-      "order": 43,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "allocate_memory_addr",
-      "order": 44,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "fold_no_op_reshape",
-      "order": 45,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "fuse_create_assemble_to_slice",
-      "order": 46,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "lower_l2_tensor_collectives",
-      "order": 47,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "legalize_spmd_launches",
-      "order": 48,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "derive_call_directions",
-      "order": 49,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:codegen_tests"
-      ]
-    },
-    {
-      "name": "auto_derive_task_dependencies",
-      "order": 50,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:codegen_tests"
-      ]
-    },
-    {
-      "name": "expand_manual_phase_fence",
-      "order": 51,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "synthesize_allreduce_signals",
-      "order": 52,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "materialize_comm_domain_scopes",
-      "order": 53,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:system_tests_sim"
-      ]
-    },
-    {
-      "name": "lower_host_tensor_collectives",
-      "order": 54,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:system_tests_sim"
-      ]
-    },
-    {
-      "name": "materialize_dist_tensor_ctx",
-      "order": 55,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "legalize_graph_boundary",
-      "order": 56,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "materialize_runtime_scopes",
-      "order": 57,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:codegen_tests"
-      ]
-    },
-    {
-      "name": "classify_iter_arg_carry",
-      "order": 58,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "insert_comm_fence",
-      "order": 59,
-      "phase": "6_codegen_finalization",
-      "strategy": "Default",
-      "verify_tasks": [
-        "pypto:unit_tests_fast"
-      ]
-    },
-    {
-      "name": "materialize_valid_shape_symbols",
-      "order": 60,
-      "phase": "6_codegen_finalization",
       "strategy": "Default",
       "verify_tasks": [
         "pypto:unit_tests_fast"
@@ -547,6 +187,6 @@
   ],
   "source_meta": {
     "path": "pypto/python/pypto/ir/pass_manager.py",
-    "sha256": "748960f32c5862229c392aa71595b2cd9b3ef3daf7f5520762e3254a81f7c994"
+    "sha256": "2d72301d085761cd20a66746282bbf49f84ed15aa18ebc8347c0a9442caf2f55"
   }
 }

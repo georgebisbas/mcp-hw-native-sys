@@ -1,48 +1,14 @@
 {
   "workloads": [
     {
-      "name": "deepseek",
-      "layer": "pypto-lib/workload",
-      "directory": "pypto-lib/models/deepseek",
-      "summary": "",
-      "serving": "",
-      "doc": "",
-      "documented": false,
-      "kernels": []
-    },
-    {
       "name": "deepseek_v4_1_flash",
       "layer": "pypto-lib/workload",
       "directory": "pypto-lib/models/deepseek_v4_1_flash",
-      "summary": "DeepSeek V4.1 Flash TP4/DP2/EP8 scaffold with low-bit SWA/C2A/C1A caches, hierarchical indexer, mHC, and MoE",
-      "serving": "Not supported",
+      "summary": "A5 prefill and decode with full attention weights on each rank, configurable prefill CP and MoE EP, independently sharded LM head, and DSpark",
+      "serving": "No model-specific job",
       "doc": "pypto-lib/docs/models/deepseek_v4_1_flash/index.md",
       "documented": true,
       "kernels": [
-        {
-          "name": "_golden_smoke.py",
-          "phase": "other"
-        },
-        {
-          "name": "attention_common.py",
-          "phase": "other"
-        },
-        {
-          "name": "attention_ops.py",
-          "phase": "other"
-        },
-        {
-          "name": "attention_sp.py",
-          "phase": "other"
-        },
-        {
-          "name": "attention_tp.py",
-          "phase": "other"
-        },
-        {
-          "name": "boundary_fwd.py",
-          "phase": "other"
-        },
         {
           "name": "compressor.py",
           "phase": "other"
@@ -50,34 +16,6 @@
         {
           "name": "config.py",
           "phase": "other"
-        },
-        {
-          "name": "conftest.py",
-          "phase": "other"
-        },
-        {
-          "name": "decode_attn_c1a_full.py",
-          "phase": "decode"
-        },
-        {
-          "name": "decode_attn_c1a_reindex.py",
-          "phase": "decode"
-        },
-        {
-          "name": "decode_attn_c1a_reuse.py",
-          "phase": "decode"
-        },
-        {
-          "name": "decode_attn_c2a_full.py",
-          "phase": "decode"
-        },
-        {
-          "name": "decode_attn_c2a_reuse.py",
-          "phase": "decode"
-        },
-        {
-          "name": "decode_attn_swa.py",
-          "phase": "decode"
         },
         {
           "name": "decode_c1a_full.py",
@@ -100,11 +38,15 @@
           "phase": "decode"
         },
         {
-          "name": "decode_common.py",
+          "name": "decode_fwd.py",
           "phase": "decode"
         },
         {
-          "name": "decode_fwd.py",
+          "name": "decode_fwd_dspark.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_indexer.py",
           "phase": "decode"
         },
         {
@@ -112,7 +54,190 @@
           "phase": "decode"
         },
         {
-          "name": "decode_sp_integration.py",
+          "name": "decode_metadata.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_moe.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_swa.py",
+          "phase": "decode"
+        },
+        {
+          "name": "dspark_attn.py",
+          "phase": "other"
+        },
+        {
+          "name": "dspark_drafter.py",
+          "phase": "other"
+        },
+        {
+          "name": "engram.py",
+          "phase": "other"
+        },
+        {
+          "name": "expert_routed.py",
+          "phase": "other"
+        },
+        {
+          "name": "expert_shared.py",
+          "phase": "other"
+        },
+        {
+          "name": "flashmla.py",
+          "phase": "other"
+        },
+        {
+          "name": "gate.py",
+          "phase": "other"
+        },
+        {
+          "name": "gemm.py",
+          "phase": "other"
+        },
+        {
+          "name": "hc.py",
+          "phase": "other"
+        },
+        {
+          "name": "input_pack.py",
+          "phase": "other"
+        },
+        {
+          "name": "lightning_indexer.py",
+          "phase": "other"
+        },
+        {
+          "name": "lm_head.py",
+          "phase": "other"
+        },
+        {
+          "name": "markov.py",
+          "phase": "other"
+        },
+        {
+          "name": "mega_moe.py",
+          "phase": "other"
+        },
+        {
+          "name": "o_proj.py",
+          "phase": "other"
+        },
+        {
+          "name": "prefill_c1a_full.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_c1a_reindex.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_c1a_reuse.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_c2a_full.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_c2a_reuse.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_cp_allgather.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_fwd.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_indexer.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_layer.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_moe.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_swa.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "qkv_proj_rope.py",
+          "phase": "other"
+        },
+        {
+          "name": "quant.py",
+          "phase": "other"
+        },
+        {
+          "name": "rmsnorm.py",
+          "phase": "other"
+        },
+        {
+          "name": "rope_tables.py",
+          "phase": "other"
+        },
+        {
+          "name": "sample.py",
+          "phase": "other"
+        },
+        {
+          "name": "utils.py",
+          "phase": "other"
+        },
+        {
+          "name": "vision.py",
+          "phase": "other"
+        }
+      ]
+    },
+    {
+      "name": "deepseek_v4_1_flash_w8a8",
+      "layer": "pypto-lib/workload",
+      "directory": "pypto-lib/models/deepseek_v4_1_flash_w8a8",
+      "summary": "DeepSeek V4.1 Flash W8A8 Prefill and Decode with resident weights and paged caches on 16 A3 devices (DP4/TP4/EP16)",
+      "serving": "No model-specific job",
+      "doc": "pypto-lib/docs/models/deepseek_v4_1_flash_w8a8/index.md",
+      "documented": true,
+      "kernels": [
+        {
+          "name": "compressor.py",
+          "phase": "other"
+        },
+        {
+          "name": "config.py",
+          "phase": "other"
+        },
+        {
+          "name": "decode_c1a_full.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_c1a_reindex.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_c1a_reuse.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_c2a_full.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_fwd.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_indexer.py",
           "phase": "decode"
         },
         {
@@ -121,10 +246,6 @@
         },
         {
           "name": "engram.py",
-          "phase": "other"
-        },
-        {
-          "name": "ep_transport.py",
           "phase": "other"
         },
         {
@@ -140,27 +261,11 @@
           "phase": "other"
         },
         {
-          "name": "golden.py",
+          "name": "gemm.py",
           "phase": "other"
         },
         {
-          "name": "hc_head.py",
-          "phase": "other"
-        },
-        {
-          "name": "hc_mixes.py",
-          "phase": "other"
-        },
-        {
-          "name": "hc_post.py",
-          "phase": "other"
-        },
-        {
-          "name": "hc_pre.py",
-          "phase": "other"
-        },
-        {
-          "name": "hierarchical_sparse_indexer.py",
+          "name": "hc.py",
           "phase": "other"
         },
         {
@@ -168,11 +273,11 @@
           "phase": "other"
         },
         {
-          "name": "lm_head.py",
+          "name": "lightning_indexer.py",
           "phase": "other"
         },
         {
-          "name": "metadata.py",
+          "name": "lm_head.py",
           "phase": "other"
         },
         {
@@ -184,39 +289,7 @@
           "phase": "other"
         },
         {
-          "name": "prefill_attn_c1a_full.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_attn_c1a_reindex.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_attn_c1a_reuse.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_attn_c2a_full.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_attn_c2a_reuse.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_attn_swa.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_c1a_common.py",
-          "phase": "prefill"
-        },
-        {
           "name": "prefill_c1a_full.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_c1a_indexer.py",
           "phase": "prefill"
         },
         {
@@ -228,14 +301,6 @@
           "phase": "prefill"
         },
         {
-          "name": "prefill_c1a_sp.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_c1a_test_utils.py",
-          "phase": "prefill"
-        },
-        {
           "name": "prefill_c2a_full.py",
           "phase": "prefill"
         },
@@ -244,11 +309,15 @@
           "phase": "prefill"
         },
         {
+          "name": "prefill_cp_allgather.py",
+          "phase": "prefill"
+        },
+        {
           "name": "prefill_fwd.py",
           "phase": "prefill"
         },
         {
-          "name": "prefill_layer.py",
+          "name": "prefill_indexer.py",
           "phase": "prefill"
         },
         {
@@ -260,7 +329,7 @@
           "phase": "other"
         },
         {
-          "name": "quantization.py",
+          "name": "quant.py",
           "phase": "other"
         },
         {
@@ -268,7 +337,11 @@
           "phase": "other"
         },
         {
-          "name": "rope_tables.py",
+          "name": "sparse_attention.py",
+          "phase": "other"
+        },
+        {
+          "name": "utils.py",
           "phase": "other"
         }
       ]
@@ -277,11 +350,15 @@
       "name": "deepseek_v4_flash_dspark",
       "layer": "pypto-lib/workload",
       "directory": "pypto-lib/models/deepseek_v4_flash_dspark",
-      "summary": "The same V4-Flash checkpoint at batch 64 per card and S = 8 DSpark speculation, with TP-sharded DSA-CP attention; under development",
-      "serving": "Not supported",
+      "summary": "V4-Flash with seven DSpark draft tokens and TP-sharded DSA-CP attention. At TP4, the group verifies up to 64 requests per step (16 per rank).",
+      "serving": "A3 eight-card EP8, K=7 accuracy",
       "doc": "pypto-lib/docs/models/deepseek_v4_flash_dspark/index.md",
       "documented": true,
       "kernels": [
+        {
+          "name": "bf16_nz_pack.py",
+          "phase": "other"
+        },
         {
           "name": "config.py",
           "phase": "other"
@@ -327,6 +404,10 @@
           "phase": "decode"
         },
         {
+          "name": "decode_moe.py",
+          "phase": "decode"
+        },
+        {
           "name": "decode_o_proj.py",
           "phase": "decode"
         },
@@ -367,6 +448,10 @@
           "phase": "other"
         },
         {
+          "name": "eplb.py",
+          "phase": "other"
+        },
+        {
           "name": "expert_routed.py",
           "phase": "other"
         },
@@ -403,7 +488,7 @@
           "phase": "other"
         },
         {
-          "name": "moe.py",
+          "name": "moe_common.py",
           "phase": "other"
         },
         {
@@ -435,11 +520,19 @@
           "phase": "prefill"
         },
         {
+          "name": "prefill_csa_cp_cache.py",
+          "phase": "prefill"
+        },
+        {
           "name": "prefill_fwd.py",
           "phase": "prefill"
         },
         {
           "name": "prefill_hca.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_hca_cp_cache.py",
           "phase": "prefill"
         },
         {
@@ -456,6 +549,10 @@
         },
         {
           "name": "prefill_metadata.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_moe.py",
           "phase": "prefill"
         },
         {
@@ -493,11 +590,298 @@
       ]
     },
     {
+      "name": "deepseek_v4_flash_lowlat",
+      "layer": "pypto-lib/workload",
+      "directory": "pypto-lib/models/deepseek_v4_flash_lowlat",
+      "summary": "Batch-one V4-Flash decode and 43-layer chunked prefill with CP8 attention and TP8 MoE and LM head",
+      "serving": "No model-specific job",
+      "doc": "pypto-lib/docs/models/deepseek_v4_flash_lowlat/index.md",
+      "documented": true,
+      "kernels": [
+        {
+          "name": "__init__.py",
+          "phase": "other"
+        },
+        {
+          "name": "bench_activation.py",
+          "phase": "other"
+        },
+        {
+          "name": "build.py",
+          "phase": "other"
+        },
+        {
+          "name": "config.py",
+          "phase": "other"
+        },
+        {
+          "name": "decode_compressor_ratio128.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_compressor_ratio4.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_csa.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_fwd.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_hca.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_indexer.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_indexer_compressor.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_layer.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_prepare.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_shapes.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_sparse_attn_csa.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_sparse_attn_hca.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_sparse_attn_swa.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_swa.py",
+          "phase": "decode"
+        },
+        {
+          "name": "device_control.py",
+          "phase": "other"
+        },
+        {
+          "name": "expert_routed.py",
+          "phase": "other"
+        },
+        {
+          "name": "expert_routed_persistent_balanced.py",
+          "phase": "other"
+        },
+        {
+          "name": "fp32_numerics.py",
+          "phase": "other"
+        },
+        {
+          "name": "gate.py",
+          "phase": "other"
+        },
+        {
+          "name": "hc_head.py",
+          "phase": "other"
+        },
+        {
+          "name": "hc_post.py",
+          "phase": "other"
+        },
+        {
+          "name": "hc_pre.py",
+          "phase": "other"
+        },
+        {
+          "name": "hc_pre_numerics.py",
+          "phase": "other"
+        },
+        {
+          "name": "lm_head.py",
+          "phase": "other"
+        },
+        {
+          "name": "lookup_embedding.py",
+          "phase": "other"
+        },
+        {
+          "name": "moe.py",
+          "phase": "other"
+        },
+        {
+          "name": "moe_rsag.py",
+          "phase": "other"
+        },
+        {
+          "name": "native_cycle_common.py",
+          "phase": "other"
+        },
+        {
+          "name": "native_decode.py",
+          "phase": "other"
+        },
+        {
+          "name": "native_pipeline.py",
+          "phase": "other"
+        },
+        {
+          "name": "native_rsag_decode.py",
+          "phase": "other"
+        },
+        {
+          "name": "native_rsag_pipeline.py",
+          "phase": "other"
+        },
+        {
+          "name": "native_single.py",
+          "phase": "other"
+        },
+        {
+          "name": "native_source.py",
+          "phase": "other"
+        },
+        {
+          "name": "o_proj_grouped.py",
+          "phase": "other"
+        },
+        {
+          "name": "o_proj_tp.py",
+          "phase": "other"
+        },
+        {
+          "name": "phase_reuse.py",
+          "phase": "other"
+        },
+        {
+          "name": "prefill_cache.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_device.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_embedding_lookup.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_fwd.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_gate_exchange.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_hc_pre.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_head.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_host_inputs.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_input_ops.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_input_plan.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_metadata.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_moe.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_moe_compute.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_moe_expert.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_moe_gate.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_moe_geometry.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_owner_prepare.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "prefill_parallel_route.py",
+          "phase": "prefill"
+        },
+        {
+          "name": "qkv_proj_rope.py",
+          "phase": "other"
+        },
+        {
+          "name": "rmsnorm.py",
+          "phase": "other"
+        },
+        {
+          "name": "rope_interleave.py",
+          "phase": "other"
+        },
+        {
+          "name": "sample.py",
+          "phase": "other"
+        },
+        {
+          "name": "stream_controller.py",
+          "phase": "other"
+        },
+        {
+          "name": "target_bridge.py",
+          "phase": "other"
+        },
+        {
+          "name": "target_commit.py",
+          "phase": "other"
+        },
+        {
+          "name": "target_state.py",
+          "phase": "other"
+        },
+        {
+          "name": "tp_embedding.py",
+          "phase": "other"
+        },
+        {
+          "name": "utils.py",
+          "phase": "other"
+        }
+      ]
+    },
+    {
       "name": "deepseek_v4_flash_mtp",
       "layer": "pypto-lib/workload",
       "directory": "pypto-lib/models/deepseek_v4_flash_mtp",
       "summary": "DeepSeek V4-Flash at MTP = 1, batch 4 per card: operators, layer and MTP compositions, prefill/decode full forwards",
-      "serving": "Supported \u2014 eight-card accuracy job on relevant PRs",
+      "serving": "Eight-card accuracy",
       "doc": "pypto-lib/docs/models/deepseek_v4_flash_mtp/index.md",
       "documented": true,
       "kernels": [
@@ -691,17 +1075,17 @@
       "name": "glm5_3_flash",
       "layer": "pypto-lib/workload",
       "directory": "pypto-lib/models/glm5_3_flash",
-      "summary": "GLM-5.3-Flash on a2a3 at TP16/EP16 with W8A8 INT8: the hybrid KDA + NoPE-MLA backbone, the kpool DSA indexer, mHC and MoE. Staging area \u2014 configuration, goldens and kernel ABIs only",
-      "serving": "Not supported",
+      "summary": "W8A8 prefill and decode on A2/A3 at TP8/EP8 or TP16/EP16, with hybrid KDA and NoPE-MLA attention, MoE, MTP, and a vision encoder",
+      "serving": "No model-specific job",
       "doc": "pypto-lib/docs/models/glm5_3_flash/index.md",
       "documented": true,
       "kernels": [
         {
-          "name": "_golden_smoke.py",
+          "name": "all_reduce.py",
           "phase": "other"
         },
         {
-          "name": "attention_tp.py",
+          "name": "attention.py",
           "phase": "other"
         },
         {
@@ -709,19 +1093,23 @@
           "phase": "other"
         },
         {
-          "name": "decode_indexer.py",
+          "name": "decode_fwd.py",
           "phase": "decode"
         },
         {
-          "name": "decode_kda.py",
+          "name": "decode_layer.py",
           "phase": "decode"
         },
         {
-          "name": "decode_sparse_attn.py",
+          "name": "decode_moe.py",
           "phase": "decode"
         },
         {
           "name": "dense_mlp.py",
+          "phase": "other"
+        },
+        {
+          "name": "elementwise.py",
           "phase": "other"
         },
         {
@@ -737,23 +1125,19 @@
           "phase": "other"
         },
         {
-          "name": "golden.py",
+          "name": "indexer.py",
           "phase": "other"
         },
         {
-          "name": "indexer_cache.py",
+          "name": "kda.py",
           "phase": "other"
         },
         {
-          "name": "kda_conv.py",
+          "name": "layer.py",
           "phase": "other"
         },
         {
-          "name": "kda_output.py",
-          "phase": "other"
-        },
-        {
-          "name": "kda_projection.py",
+          "name": "linear.py",
           "phase": "other"
         },
         {
@@ -765,39 +1149,19 @@
           "phase": "other"
         },
         {
-          "name": "metadata.py",
-          "phase": "other"
-        },
-        {
           "name": "mhc.py",
           "phase": "other"
         },
         {
-          "name": "mla_cache.py",
+          "name": "mtp.py",
           "phase": "other"
         },
         {
-          "name": "mla_epilog.py",
-          "phase": "other"
-        },
-        {
-          "name": "mla_prolog.py",
-          "phase": "other"
-        },
-        {
-          "name": "mtp_projection.py",
-          "phase": "other"
-        },
-        {
-          "name": "prefill_indexer.py",
+          "name": "prefill_fwd.py",
           "phase": "prefill"
         },
         {
-          "name": "prefill_kda.py",
-          "phase": "prefill"
-        },
-        {
-          "name": "prefill_sparse_attn.py",
+          "name": "prefill_moe.py",
           "phase": "prefill"
         },
         {
@@ -807,6 +1171,14 @@
         {
           "name": "rmsnorm.py",
           "phase": "other"
+        },
+        {
+          "name": "utils.py",
+          "phase": "other"
+        },
+        {
+          "name": "vision.py",
+          "phase": "other"
         }
       ]
     },
@@ -815,7 +1187,7 @@
       "layer": "pypto-lib/workload",
       "directory": "pypto-lib/models/qwen3_14b",
       "summary": "Qwen3-14B BF16 prefill and decode with the serving contract, plus A8W8 and TurboQuant variants and the sampling components",
-      "serving": "Supported \u2014 one-card A2/A3 accuracy",
+      "serving": "One-card A2/A3 accuracy",
       "doc": "pypto-lib/docs/models/qwen3_14b/index.md",
       "documented": true,
       "kernels": [
@@ -876,6 +1248,10 @@
           "phase": "other"
         },
         {
+          "name": "token_feedback.py",
+          "phase": "other"
+        },
+        {
           "name": "topk_select.py",
           "phase": "other"
         },
@@ -888,22 +1264,192 @@
           "phase": "other"
         }
       ]
+    },
+    {
+      "name": "qwen3_8_27b",
+      "layer": "pypto-lib/workload",
+      "directory": "pypto-lib/models/qwen3_8_27b",
+      "summary": "W8A8 Gated DeltaNet block and composed decode with resident GDN and attention caches",
+      "serving": "No model-specific job",
+      "doc": "pypto-lib/docs/models/qwen3_8_27b/index.md",
+      "documented": true,
+      "kernels": [
+        {
+          "name": "a8w8_linear.py",
+          "phase": "other"
+        },
+        {
+          "name": "act_quant.py",
+          "phase": "other"
+        },
+        {
+          "name": "attn_gate_quant.py",
+          "phase": "other"
+        },
+        {
+          "name": "bench.py",
+          "phase": "other"
+        },
+        {
+          "name": "chunk_cumsum.py",
+          "phase": "other"
+        },
+        {
+          "name": "chunk_h.py",
+          "phase": "other"
+        },
+        {
+          "name": "chunk_o_pipe.py",
+          "phase": "other"
+        },
+        {
+          "name": "config.py",
+          "phase": "other"
+        },
+        {
+          "name": "contract.py",
+          "phase": "other"
+        },
+        {
+          "name": "decode_attention.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_delta_rule.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_fwd.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_gate.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_gated_attention.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_gdn_block.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_kv_append.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_layer.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_projection.py",
+          "phase": "decode"
+        },
+        {
+          "name": "decode_short_conv.py",
+          "phase": "decode"
+        },
+        {
+          "name": "delta_rule_reference.py",
+          "phase": "other"
+        },
+        {
+          "name": "embedding.py",
+          "phase": "other"
+        },
+        {
+          "name": "gate_up_swiglu.py",
+          "phase": "other"
+        },
+        {
+          "name": "gated_rmsnorm.py",
+          "phase": "other"
+        },
+        {
+          "name": "gdn_block.py",
+          "phase": "other"
+        },
+        {
+          "name": "gdn_layer.py",
+          "phase": "other"
+        },
+        {
+          "name": "in_proj_ab.py",
+          "phase": "other"
+        },
+        {
+          "name": "in_proj_qkv.py",
+          "phase": "other"
+        },
+        {
+          "name": "in_proj_z.py",
+          "phase": "other"
+        },
+        {
+          "name": "mlp.py",
+          "phase": "other"
+        },
+        {
+          "name": "out_proj.py",
+          "phase": "other"
+        },
+        {
+          "name": "qk_norm_gate.py",
+          "phase": "other"
+        },
+        {
+          "name": "qk_rmsnorm_rope.py",
+          "phase": "other"
+        },
+        {
+          "name": "quant_x.py",
+          "phase": "other"
+        },
+        {
+          "name": "reference.py",
+          "phase": "other"
+        },
+        {
+          "name": "rms_lm_head.py",
+          "phase": "other"
+        },
+        {
+          "name": "rmsnorm.py",
+          "phase": "other"
+        },
+        {
+          "name": "scaled_dot_kkt.py",
+          "phase": "other"
+        },
+        {
+          "name": "short_conv.py",
+          "phase": "other"
+        },
+        {
+          "name": "solve_tril.py",
+          "phase": "other"
+        },
+        {
+          "name": "swiglu_quant.py",
+          "phase": "other"
+        },
+        {
+          "name": "utils.py",
+          "phase": "other"
+        },
+        {
+          "name": "weights.py",
+          "phase": "other"
+        },
+        {
+          "name": "wy_fast.py",
+          "phase": "other"
+        }
+      ]
     }
   ],
   "cards": {
-    "pypto-lib.workload.deepseek": {
-      "layer": "pypto-lib/workload",
-      "kind": "workload",
-      "repos": [
-        "pypto-lib"
-      ],
-      "paths": [
-        "pypto-lib/models/deepseek"
-      ],
-      "docs_canonical": [],
-      "one_liner": "deepseek",
-      "source": "generated"
-    },
     "pypto-lib.workload.deepseek_v4_1_flash": {
       "layer": "pypto-lib/workload",
       "kind": "workload",
@@ -916,7 +1462,22 @@
       "docs_canonical": [
         "pypto-lib/docs/models/deepseek_v4_1_flash/index.md"
       ],
-      "one_liner": "DeepSeek V4.1 Flash TP4/DP2/EP8 scaffold with low-bit SWA/C2A/C1A caches, hierarchical indexer, mHC, and MoE",
+      "one_liner": "A5 prefill and decode with full attention weights on each rank, configurable prefill CP and MoE EP, independently sharded LM head, and DSpark",
+      "source": "generated"
+    },
+    "pypto-lib.workload.deepseek_v4_1_flash_w8a8": {
+      "layer": "pypto-lib/workload",
+      "kind": "workload",
+      "repos": [
+        "pypto-lib"
+      ],
+      "paths": [
+        "pypto-lib/models/deepseek_v4_1_flash_w8a8"
+      ],
+      "docs_canonical": [
+        "pypto-lib/docs/models/deepseek_v4_1_flash_w8a8/index.md"
+      ],
+      "one_liner": "DeepSeek V4.1 Flash W8A8 Prefill and Decode with resident weights and paged caches on 16 A3 devices (DP4/TP4/EP16)",
       "source": "generated"
     },
     "pypto-lib.workload.deepseek_v4_flash_dspark": {
@@ -931,7 +1492,22 @@
       "docs_canonical": [
         "pypto-lib/docs/models/deepseek_v4_flash_dspark/index.md"
       ],
-      "one_liner": "The same V4-Flash checkpoint at batch 64 per card and S = 8 DSpark speculation, with TP-sharded DSA-CP attention; under development",
+      "one_liner": "V4-Flash with seven DSpark draft tokens and TP-sharded DSA-CP attention. At TP4, the group verifies up to 64 requests per step (16 per rank).",
+      "source": "generated"
+    },
+    "pypto-lib.workload.deepseek_v4_flash_lowlat": {
+      "layer": "pypto-lib/workload",
+      "kind": "workload",
+      "repos": [
+        "pypto-lib"
+      ],
+      "paths": [
+        "pypto-lib/models/deepseek_v4_flash_lowlat"
+      ],
+      "docs_canonical": [
+        "pypto-lib/docs/models/deepseek_v4_flash_lowlat/index.md"
+      ],
+      "one_liner": "Batch-one V4-Flash decode and 43-layer chunked prefill with CP8 attention and TP8 MoE and LM head",
       "source": "generated"
     },
     "pypto-lib.workload.deepseek_v4_flash_mtp": {
@@ -961,7 +1537,7 @@
       "docs_canonical": [
         "pypto-lib/docs/models/glm5_3_flash/index.md"
       ],
-      "one_liner": "GLM-5.3-Flash on a2a3 at TP16/EP16 with W8A8 INT8: the hybrid KDA + NoPE-MLA backbone, the kpool DSA indexer, mHC and MoE. Staging area \u2014 configuration, goldens and kernel ABIs only",
+      "one_liner": "W8A8 prefill and decode on A2/A3 at TP8/EP8 or TP16/EP16, with hybrid KDA and NoPE-MLA attention, MoE, MTP, and a vision encoder",
       "source": "generated"
     },
     "pypto-lib.workload.qwen3_14b": {
@@ -977,6 +1553,21 @@
         "pypto-lib/docs/models/qwen3_14b/index.md"
       ],
       "one_liner": "Qwen3-14B BF16 prefill and decode with the serving contract, plus A8W8 and TurboQuant variants and the sampling components",
+      "source": "generated"
+    },
+    "pypto-lib.workload.qwen3_8_27b": {
+      "layer": "pypto-lib/workload",
+      "kind": "workload",
+      "repos": [
+        "pypto-lib"
+      ],
+      "paths": [
+        "pypto-lib/models/qwen3_8_27b"
+      ],
+      "docs_canonical": [
+        "pypto-lib/docs/models/qwen3_8_27b/index.md"
+      ],
+      "one_liner": "W8A8 Gated DeltaNet block and composed decode with resident GDN and attention caches",
       "source": "generated"
     }
   }

@@ -1,10 +1,10 @@
 {
-  "last_verified": "2026-12-01 (manual REST re-check \u2014 `tools/sync_status_prs.sh` could not run because every `gh pr list` GraphQL call returned HTTP 504)",
+  "last_verified": "2026-12-15 (run `tools/sync_status_prs.sh`)",
   "dashboard": {
     "open": 5,
-    "merged_all": 100,
+    "merged_all": 107,
     "merged_90d": 42,
-    "closed": 50
+    "closed": 51
   },
   "open_prs": [
     {
@@ -16,35 +16,35 @@
       "repo": "pypto"
     },
     {
-      "pr": "#3248",
-      "title": "feat(collectives): compute the all_to_all_v launch w...",
-      "branch": "feat/o2-runtime-core-num",
-      "ci": "\u2705",
-      "notes": "\u2014",
-      "repo": "pypto"
-    },
-    {
-      "pr": "#3288",
-      "title": "feat(distributed): extend HOST collective core_num t...",
-      "branch": "feat/host-collective-core-num-refactor",
-      "ci": "\u2705",
-      "notes": "\u2014",
-      "repo": "pypto"
-    },
-    {
-      "pr": "#3526",
-      "title": "docs(distributed): extend pld chapter, catalog, and ...",
-      "branch": "docs/w2-commengine-types",
-      "ci": "\u2705",
-      "notes": "\u2014",
-      "repo": "pypto"
-    },
-    {
-      "pr": "#3597",
-      "title": "feat(codegen): lower explicit URMA Gather PUT on A5",
-      "branch": "feat/urma-v2-gather-put",
+      "pr": "#3689",
+      "title": "feat(ir): add system.assert runtime-assertion op (RF...",
+      "branch": "feat/runtime-assert-op",
       "ci": "\u274c",
       "notes": "\u2014",
+      "repo": "pypto"
+    },
+    {
+      "pr": "#3694",
+      "title": "fix(ir): accept parser-folded constants in tensor.full",
+      "branch": "fix/full-folded-const",
+      "ci": "\u274c",
+      "notes": "\u2014",
+      "repo": "pypto"
+    },
+    {
+      "pr": "#3696",
+      "title": "fix(codegen): materialize local tensor views passed ...",
+      "branch": "fix/spmd-view-kernel-arg",
+      "ci": "\u274c",
+      "notes": "\u2014",
+      "repo": "pypto"
+    },
+    {
+      "pr": "#3712",
+      "title": "feat(distributed): HOST multicore allgather + all_to...",
+      "branch": "b6c-scaffold",
+      "ci": "\u274c",
+      "notes": "[3712-host-multicore-allgather-all-to-all](../pull_requests/3712-host-multicore-allgather-all-to-all.md)",
       "repo": "pypto"
     }
   ],
@@ -163,26 +163,10 @@
     },
     {
       "repo": "pypto",
-      "branch": "[#2683](https://github.com/hw-native-sys/pypto/issues/2683)",
-      "sha": "[RFC] Adopt pld.tensor.* collective composites in py...",
-      "plan": "2026-09-08",
-      "npu": "[plan 90](90-pypto-lib-composite-adoption-tracker.md)",
-      "blocker": "[issue2683_rfc_composite_adoption_pypto.md](../issues/issue2683_rfc_composite_adoption_pypto.md)"
-    },
-    {
-      "repo": "pypto",
       "branch": "[#3128](https://github.com/hw-native-sys/pypto/issues/3128)",
       "sha": "[Pass Bug] ConstIntBound is unsound at the int64 edg...",
       "plan": "2026-10-23",
-      "npu": "\u2014",
-      "blocker": "\u2014"
-    },
-    {
-      "repo": "pypto",
-      "branch": "[#3287](https://github.com/hw-native-sys/pypto/issues/3287)",
-      "sha": "[Bug] Broadcast HOST kernel over-transfers a partial...",
-      "plan": "2026-11-04",
-      "npu": "\u2014",
+      "npu": "[plan 147](147-pypto-const-int-bound-overflow-soundness.md)",
       "blocker": "\u2014"
     },
     {
@@ -216,6 +200,30 @@
       "plan": "2026-11-13",
       "npu": "\u2014",
       "blocker": "\u2014"
+    },
+    {
+      "repo": "pypto",
+      "branch": "[#3670](https://github.com/hw-native-sys/pypto/issues/3670)",
+      "sha": "[RFC] Split op_conversion_registry.cpp into per-fami...",
+      "plan": "2026-12-02",
+      "npu": "[plan 142](142-pypto-technical-debt-reduction-program.md), [plan 146](146-pypto-op-conversion-registry-split.md)",
+      "blocker": "\u2014"
+    },
+    {
+      "repo": "pypto",
+      "branch": "[#3682](https://github.com/hw-native-sys/pypto/issues/3682)",
+      "sha": "[RFC] Sound integer bounds and wrap-safe Simplify re...",
+      "plan": "2026-12-03",
+      "npu": "[plan 147](147-pypto-const-int-bound-overflow-soundness.md)",
+      "blocker": "\u2014"
+    },
+    {
+      "repo": "pypto",
+      "branch": "[#3775](https://github.com/hw-native-sys/pypto/issues/3775)",
+      "sha": "[Bug] Native URMA tile GET (wait_event) is non-funct...",
+      "plan": "2026-12-09",
+      "npu": "\u2014",
+      "blocker": "[urma-native-get-cross-repo-tracker.md](../issues/urma-native-get-cross-repo-tracker.md)"
     }
   ],
   "blockers": [
@@ -706,6 +714,24 @@
       "title": "[Split LowerCompositeOps](70-pypto-split-lower-composite-ops.md)"
     },
     {
+      "plan": "142",
+      "repo": "pypto",
+      "prs": "[#3670](https://github.com/hw-native-sys/pypto/pull/3670)",
+      "title": "[PyPTO technical-debt reduction programme](142-pypto-technical-debt-reduction-program.md)"
+    },
+    {
+      "plan": "146",
+      "repo": "pypto",
+      "prs": "[#3670](https://github.com/hw-native-sys/pypto/pull/3670)",
+      "title": "[C1 RFC \u2014 split `op_conversion_registry.cpp`](146-pypto-op-conversion-registry-split.md)"
+    },
+    {
+      "plan": "147",
+      "repo": "pypto",
+      "prs": "[#3128](https://github.com/hw-native-sys/pypto/pull/3128)",
+      "title": "[Plan 147 \u2014 sound integer bounds for #3128](147-pypto-const-int-bound-overflow-soundness.md)"
+    },
+    {
       "plan": "144",
       "repo": "pypto / PTOAS / simpler",
       "prs": "[#3540](https://github.com/hw-native-sys/pypto/pull/3540)",
@@ -717,5 +743,9 @@
       "prs": "[#3386](https://github.com/hw-native-sys/pypto/pull/3386)",
       "title": "[General tensor sum reduction for PyPTO](145-pypto-general-sum-reduction.md)"
     }
-  ]
+  ],
+  "source_meta": {
+    "path": "pypto-3.0-notes/pr_plans/status_prs.md",
+    "sha256": "cb7dc4653e8a5114a0ae8ca2cb7128bd378aebd1e81fa1cbd5b2e68e1790d27a"
+  }
 }
