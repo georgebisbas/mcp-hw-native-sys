@@ -181,7 +181,7 @@ I/O-heavy tools (subprocess, network, or filesystem-walking work — e.g. `repos
 | `collective_status` | Collective-comm feature parity status (merged/planned/gap) from the parity matrix in `pypto-3.0-notes/distributed/current_status.md`, with optional `op`/`axis` substring filters. Read-only with respect to the source doc; the derived `config/collective_status.json` cache auto-refreshes when the markdown changes |
 | `verify_ladder` | Minimal suggested verify tasks for a list of changed file paths (longest-matching-prefix rules) |
 | `find_generated_artifacts` | Locate generated-code artifacts across the workspace: pass dumps, `.pto` MLIR, kernel/orchestration C++, dfx outputs (scans `build_output`/`outputs`/`build` roots, read-only). Results are newest-first, capped to the newest `max_results`, with `latest_by_kind` for quick orientation |
-| `list_skills` | Inventory the agent-skill corpus per repo (pypto, pypto-lib, simpler, PTOAS, pto-isa, pypto-* plugins, pypto-tooling), read live from each SKILL.md. The index is cached for 10s so related routing calls do not rescan the corpus |
+| `list_skills` | List skills from SKILL.md files across repos and plugins. Use `list_skills(repo="pypto-docker")` for Dockerfile maintenance and container rebuilds. Pass a returned `path` to `read_doc`. The index is cached for 10s. |
 | `find_skill` | Match a task description against every repo's skill names/descriptions to find the right workflow (e.g. compare-codegen, generate-ir-trace, dfx-analyze). Shares the 10s skill-index cache |
 | `find_entrypoints` | Code entrypoints for a repo and optional sub-area |
 | `trace_in_stack` | Locate a symbol or path in the `pypto → PTOAS → pto-isa → simpler` stack (lightweight: abstraction card or path-prefix stage only) |
@@ -289,7 +289,7 @@ Read `hw-native-sys://notes/host_collectives` before resuming fork work in this 
 |------|---------|----------|
 | `config/repos.json` | Workspace root, repo paths, named tasks, `repository_meta` | Hand-maintained |
 | `config/knowledge.json` | Task routes, resources, notes topics | Hand-maintained |
-| `config/skills.json` | Repo → agent-skill directory map (inventory read live from each repo's SKILL.md frontmatter) | Hand-maintained |
+| `config/skills.json` | Skill directories or individual SKILL.md files per repo | Hand-maintained |
 | `config/papers.json` | Registered papers: manuscript, bibliography, author notes, writing rules, generated LaTeX, build commands, retrieval corpus roots, backlog format, and per-paper lint allowlists | Hand-maintained |
 | `config/entrypoints.json` | Per-repo code entrypoints, by area | Hand-maintained |
 | `config/abstractions.json` | Hand-curated compiler/stack concept cards | Hand-maintained — **always wins** over generated cards on name collision |

@@ -1,10 +1,8 @@
 """Agent-skill inventory across the hw-native-sys workspace.
 
-Each sibling repo ships a `.agents/skills` / `.claude/skills` corpus whose
-SKILL.md frontmatter (``name`` / ``description``) is the canonical summary.
-``config/skills.json`` only maps repo -> skill directory; the actual inventory
-is read live from each SKILL.md so it never drifts from the repo. A skill a
-repo removes simply disappears from the listing.
+The registry in ``config/skills.json`` maps repos to skill directories or
+individual files. Read each skill's name and description from its SKILL.md
+frontmatter and return workspace-relative paths suitable for ``read_doc``.
 
 Read-only with respect to the sibling repos: source material only.
 """
@@ -107,7 +105,7 @@ def _skill_files(repo: str, entry: dict[str, Any], root: Path) -> list[tuple[str
     return found
 
 
-def _load_skill(repo: str, path: Path) -> dict[str, str]:
+def _load_skill(repo: str, path: Path, root: Path) -> dict[str, str]:
     text = path.read_text(encoding="utf-8", errors="replace")
     front = _parse_frontmatter(text)
     name = front.get("name") or path.parent.name
@@ -116,7 +114,7 @@ def _load_skill(repo: str, path: Path) -> dict[str, str]:
         "repo": repo,
         "name": name,
         "summary": summary,
-        "path": str(path.relative_to(project_root().parents[1])),
+        "path": path.relative_to(root).as_posix(),
     }
 
 
@@ -144,7 +142,7 @@ def build_skills_index() -> dict[str, Any]:
         files = _skill_files(repo, entry, root)
         if not files:
             continue
-        skills = [_load_skill(repo, path) for _, path in files]
+        skills = [_load_skill(repo, path, root) for _, path in files]
         repos[repo] = sorted(skills, key=lambda s: s["name"])
         total += len(skills)
     index = {"config_version": cfg.get("version", "unknown"), "total_skills": total, "repos": repos}

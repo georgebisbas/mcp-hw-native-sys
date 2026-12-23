@@ -1102,7 +1102,7 @@ def register_knowledge(mcp: FastMCP) -> None:
     def list_skills(
         repo: Annotated[str, Field(description='Optional repository/plugin name to scope the listing (e.g. "pypto", "simpler", "pypto-user"). Empty lists every repo\'s skills.')] = "",
     ) -> dict[str, Any]:
-        """List the agent-skill corpus per repo (pypto, pypto-lib, simpler, PTOAS, pto-isa, pypto-* plugins, pypto-tooling)."""
+        """List skills by repo or plugin. Set repo (e.g. pypto-docker) to get paths for read_doc."""
         from mcp_hwnative_sys.skills import list_skills_impl
 
         return list_skills_impl(repo)

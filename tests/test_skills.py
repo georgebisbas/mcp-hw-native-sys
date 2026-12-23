@@ -73,9 +73,9 @@ def test_skills_index_is_cached_between_calls(
     calls: list[str] = []
     original = skills_mod._load_skill
 
-    def counting_loader(repo, path):
+    def counting_loader(repo, path, root):
         calls.append(str(path))
-        return original(repo, path)
+        return original(repo, path, root)
 
     monkeypatch.setattr(skills_mod, "_load_skill", counting_loader)
 
@@ -106,6 +106,28 @@ def test_find_skill_plain_markdown_fallback(fake_workspace: Path):
     result = skills_mod.find_skill_impl("add op", repo="pypto")
     assert result["count"] == 1
     assert result["matches"][0]["name"] == "add-op"
+
+
+def test_docker_skills_can_be_listed_found_and_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from mcp_hwnative_sys.knowledge import read_doc_payload
+
+    # Exercise the shipped registry with a workspace separate from the MCP checkout.
+    monkeypatch.setenv("HW_NATIVE_SYS_ROOT", str(tmp_path))
+    expected = {
+        "pypto-docker/dockerfile_skills/SKILL.md": "pypto-dockerfile-construction",
+        "pypto-docker/build_skills/SKILL.md": "pypto-container-rebuild",
+    }
+    for relative, name in expected.items():
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True)
+        path.write_text(f"---\nname: {name}\ndescription: Instructions for {name}\n---\n", encoding="utf-8")
+
+    listed = skills_mod.list_skills_impl("pypto-docker")
+    assert {item["path"]: item["name"] for item in listed["skills"]} == expected
+    for relative, name in expected.items():
+        matches = skills_mod.find_skill_impl(name, repo="pypto-docker")["matches"]
+        assert [match["path"] for match in matches] == [relative]
+        assert name in read_doc_payload(matches[0]["path"])["content"]
 
 
 @pytest.mark.workspace("pypto", "simpler")

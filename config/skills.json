@@ -22,6 +22,12 @@
     "pypto-developer": {
       "dir": "pypto-skills/plugins/pypto-developer/skills"
     },
+    "pypto-docker": {
+      "files": [
+        "pypto-docker/dockerfile_skills/SKILL.md",
+        "pypto-docker/build_skills/SKILL.md"
+      ]
+    },
     "pypto-tooling": {
       "files": [
         "pypto-tooling/debugging_skills/SKILL.md"
